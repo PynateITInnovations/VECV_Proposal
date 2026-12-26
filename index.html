@@ -1,0 +1,2405 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VECV · Digital Vehicle Quality Line</title>
+  <style>
+    :root {
+      --brand: #a41434;
+      --brand-dark: #7d0d25;
+      --brand-light: #fdf2f4;
+      --accent: #de6019;
+      --ink: #1b222c;
+      --muted: #5a6577;
+      --bg: #f4f5f7;
+      --card: #ffffff;
+      --border: #e1e5eb;
+      --good: #147a42;
+      --good-bg: #eaf7ef;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --bad: #b91c1c;
+      --bad-bg: #fee2e2;
+      --info: #125b91;
+      --info-bg: #edf4fa;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(27, 34, 44, .06);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    a {
+      color: var(--brand);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: linear-gradient(110deg, #1b222c 0%, #2b1620 55%, var(--brand-dark) 100%);
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, .18);
+    }
+
+    .topbar-inner {
+      width: 100%;
+      padding: 12px 28px 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      background: var(--brand);
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: .06em;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, .2);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -.01em;
+    }
+
+    .brand small {
+      display: block;
+      font-size: 12px;
+      color: rgba(255, 255, 255, .72);
+    }
+
+    .app-shell {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      min-height: calc(100vh - 68px);
+      align-items: stretch;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 68px;
+      height: calc(100vh - 68px);
+      overflow-y: auto;
+      background: var(--card);
+      border-right: 1px solid var(--border);
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .06em;
+      color: var(--muted);
+      padding: 4px 10px 10px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .main-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .main-nav button {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid transparent;
+      padding: 11px 14px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .15s ease;
+    }
+
+    .main-nav button:hover {
+      background: var(--bg);
+      border-color: var(--border);
+    }
+
+    .main-nav button.active {
+      background: var(--brand);
+      color: #fff;
+      border-color: var(--brand);
+      box-shadow: 0 2px 8px rgba(164, 20, 52, .22);
+    }
+
+    /* Main Container */
+    .container {
+      min-width: 0;
+      max-width: 1320px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 24px 28px;
+    }
+
+    @media (max-width: 960px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+        min-height: auto;
+      }
+      .sidebar {
+        position: static;
+        height: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .main-nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+      }
+      .main-nav button {
+        width: auto;
+      }
+      .container {
+        padding: 16px;
+      }
+    }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    @media (max-width: 1024px) {
+      .grid-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .grid-3 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 720px) {
+
+      .grid-4,
+      .grid-3,
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Badges & Pills */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--brand-light);
+      color: var(--brand);
+    }
+
+    .badge.good {
+      background: var(--good-bg);
+      color: var(--good);
+    }
+
+    .badge.warn {
+      background: var(--warn-bg);
+      color: var(--warn);
+    }
+
+    .badge.bad {
+      background: var(--bad-bg);
+      color: var(--bad);
+    }
+
+    .badge.info {
+      background: var(--info-bg);
+      color: var(--info);
+    }
+
+    .badge.neutral {
+      background: #eef1f5;
+      color: var(--muted);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .15s;
+    }
+
+    .btn:hover:not(:disabled) {
+      border-color: var(--brand);
+      color: var(--brand);
+    }
+
+    .btn:disabled {
+      opacity: .45;
+      cursor: not-allowed;
+    }
+
+    .btn.primary {
+      background: var(--brand);
+      color: #fff;
+      border-color: var(--brand);
+    }
+
+    .btn.primary:hover:not(:disabled) {
+      background: var(--brand-dark);
+      color: #fff;
+    }
+
+    .btn.good {
+      background: var(--good);
+      color: #fff;
+      border-color: var(--good);
+    }
+
+    .btn.sm {
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+
+    /* Scenario Header & Sub-tabs */
+    .scenario-hero {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--brand);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .scenario-hero h2 {
+      margin: 4px 0 6px;
+      font-size: 24px;
+    }
+
+    .scenario-hero p {
+      margin: 0;
+      color: var(--muted);
+      max-width: 780px;
+    }
+
+    .kpi-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .kpi {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      min-width: 130px;
+    }
+
+    .kpi small {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+
+    .kpi strong {
+      font-size: 16px;
+      color: var(--ink);
+    }
+
+    .subtabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .subtabs button {
+      padding: 9px 16px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .subtabs button:hover {
+      background: #e9ecf1;
+      color: var(--ink);
+    }
+
+    .subtabs button.active {
+      background: var(--brand);
+      color: #fff;
+    }
+
+    /* Images */
+    .img-frame {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #f8f9fb;
+      cursor: zoom-in;
+    }
+
+    .img-frame img {
+      width: 100%;
+      height: auto;
+      max-height: 440px;
+      object-fit: contain;
+      display: block;
+    }
+
+    .img-caption {
+      padding: 8px 12px;
+      font-size: 12px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      background: #fff;
+    }
+
+    /* Tables */
+    table.clean {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    table.clean th,
+    table.clean td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    table.clean th {
+      background: #f7f8fa;
+      font-weight: 700;
+      color: var(--ink);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .03em;
+    }
+
+    table.clean tr:hover td {
+      background: #fafbfc;
+    }
+
+    /* Stepper & Flow Lists */
+    .step-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .step-pills button {
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+    }
+
+    .step-pills button.active {
+      background: var(--brand);
+      color: #fff;
+      border-color: var(--brand);
+    }
+
+    .step-pills button.done {
+      background: var(--good-bg);
+      color: var(--good);
+      border-color: #b7e4c7;
+    }
+
+    /* Device Mockup / Console */
+    .device-box {
+      background: #181e27;
+      color: #f3f5f8;
+      border-radius: 12px;
+      padding: 18px;
+      border: 1px solid #2d3646;
+    }
+
+    .device-box .device-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #2d3646;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      font-size: 12px;
+      color: #9aa5b5;
+    }
+
+    .device-box input,
+    .device-box select {
+      background: #232b38;
+      border: 1px solid #394457;
+      color: #fff;
+      padding: 7px 10px;
+      border-radius: 6px;
+    }
+
+    /* Tyre Map */
+    .tyre-grid {
+      display: grid;
+      grid-template-columns: 1fr 90px 1fr;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .tyre-btn {
+      padding: 12px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      background: #fff;
+      text-align: center;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .tyre-btn.pending {
+      border-color: #cbd5e1;
+    }
+
+    .tyre-btn.busy {
+      border-color: var(--info);
+      background: var(--info-bg);
+    }
+
+    .tyre-btn.pass {
+      border-color: var(--good);
+      background: var(--good-bg);
+      color: var(--good);
+    }
+
+    .tyre-btn.fail {
+      border-color: var(--bad);
+      background: var(--bad-bg);
+      color: var(--bad);
+    }
+
+    .axle-label {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    /* Pipeline Flow */
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 900px) {
+      .pipeline {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .pipe-node {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--brand);
+      border-radius: var(--radius);
+      padding: 16px;
+      cursor: pointer;
+      transition: transform .15s, box-shadow .15s;
+    }
+
+    .pipe-node:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(27, 34, 44, .08);
+    }
+
+    /* Doc Viewer & Editor */
+    .doc-layout {
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .doc-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .doc-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 620px;
+      overflow-y: auto;
+    }
+
+    .doc-item {
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+    }
+
+    .doc-item.active {
+      background: var(--brand-light);
+      border-color: var(--brand);
+    }
+
+    .doc-item strong {
+      display: block;
+      font-size: 13px;
+    }
+
+    .doc-item small {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .doc-editor {
+      width: 100%;
+      min-height: 520px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      line-height: 1.55;
+      resize: vertical;
+    }
+
+    .doc-preview h1,
+    .doc-preview h2,
+    .doc-preview h3 {
+      color: var(--ink);
+      margin-top: 18px;
+    }
+
+    .doc-preview p {
+      margin: 8px 0;
+    }
+
+    .doc-preview ul {
+      padding-left: 20px;
+    }
+
+    /* Rugged MT93 Mobile Phone Frame */
+    .mt93-phones {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    @media (max-width: 1100px) {
+      .mt93-phones { grid-template-columns: 1fr; }
+    }
+    .mt93-phone {
+      background: #14181f;
+      border: 3px solid #2c3442;
+      border-radius: 26px;
+      padding: 10px 10px 8px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, .24), inset 0 0 0 1px rgba(255, 255, 255, .07);
+      color: #f3f5f8;
+      display: flex;
+      flex-direction: column;
+    }
+    .mt93-notch {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 10px 8px;
+      font-size: 11px;
+      color: #9aa5b5;
+    }
+    .mt93-speaker {
+      width: 44px;
+      height: 5px;
+      border-radius: 99px;
+      background: #2f3847;
+    }
+    .mt93-screen {
+      background: #1d2430;
+      border: 1px solid #2d3646;
+      border-radius: 14px;
+      padding: 12px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12.5px;
+    }
+    .mt93-screen select,
+    .mt93-screen input {
+      background: #262f3e;
+      border: 1px solid #3b475c;
+      color: #fff;
+      padding: 6px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      max-width: 100%;
+    }
+    .mt93-lcd {
+      background: #0f141b;
+      border: 1px solid #2e3a4b;
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+    .mt93-nav {
+      display: flex;
+      justify-content: space-around;
+      padding: 7px 0 2px;
+      color: #6b778a;
+      font-size: 12px;
+      letter-spacing: 2px;
+    }
+
+    /* Login Gate */
+    #loginScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: linear-gradient(125deg, #1b222c 0%, #2b1620 55%, var(--brand-dark) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--card);
+      border-radius: 16px;
+      padding: 28px 26px;
+      box-shadow: 0 20px 48px rgba(0, 0, 0, .35);
+    }
+    .login-field {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-top: 6px;
+      font-size: 14px;
+    }
+    .login-field:focus {
+      outline: 2px solid rgba(164, 20, 52, .25);
+      border-color: var(--brand);
+    }
+
+    /* Lightbox Modal */
+    dialog#lightbox {
+      border: none;
+      border-radius: 12px;
+      padding: 12px;
+      max-width: 92vw;
+      max-height: 92vh;
+      background: #111;
+      color: #fff;
+    }
+
+    dialog#lightbox::backdrop {
+      background: rgba(0, 0, 0, .75);
+    }
+
+    dialog#lightbox img {
+      max-width: 88vw;
+      max-height: 82vh;
+      display: block;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="loginScreen">
+    <form class="login-card" onsubmit="event.preventDefault();doLogin();">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+        <div class="brand-badge">VECV</div>
+        <div>
+          <strong style="font-size:17px;display:block;">Digital Vehicle Quality Line</strong>
+          <small style="color:var(--muted);">Authorized Portal Access</small>
+        </div>
+      </div>
+      <div style="margin-bottom:14px;">
+        <label style="font-size:12px;font-weight:700;color:var(--muted);">USERNAME</label>
+        <input id="loginUser" class="login-field" type="text" placeholder="Enter username" autocomplete="username" required>
+      </div>
+      <div style="margin-bottom:16px;">
+        <label style="font-size:12px;font-weight:700;color:var(--muted);">PASSWORD</label>
+        <input id="loginPass" class="login-field" type="password" placeholder="Enter password" autocomplete="current-password" required>
+      </div>
+      <div id="loginErr" style="display:none;margin-bottom:12px;padding:9px 12px;border-radius:8px;background:var(--bad-bg);color:var(--bad);font-size:13px;font-weight:600;"></div>
+      <button type="submit" class="btn primary" style="width:100%;padding:11px;">Sign In</button>
+    </form>
+  </div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">VECV</div>
+        <div>
+          <h1>Digital Vehicle Quality Line</h1>
+          <small>Unified Process, Operator, PoC &amp; Production Portal · Offline Local Edition</small>
+        </div>
+      </div>
+      <button id="logoutBtn" class="btn sm" style="display:none;background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.25);" onclick="doLogout()">Logout</button>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="sidebar-label">NAVIGATION</div>
+      <nav class="main-nav" id="mainNav"></nav>
+    </aside>
+    <main class="container" id="app"></main>
+  </div>
+
+  <dialog id="lightbox">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:12px;">
+      <small id="lightCaption" style="color:#ccc"></small>
+      <button class="btn sm" onclick="document.getElementById('lightbox').close()">Close</button>
+    </div>
+    <img id="lightImg" alt="Enlarged view">
+  </dialog>
+
+  <script src="vecv-docs.js"></script>
+  <script>
+    // ============================================================
+    // GLOBAL STATE & NAVIGATION
+    // ============================================================
+    const PAGES = [
+      { id: 'summary', label: 'Summary' },
+      { id: 'fitment', label: '01 · Fitment' },
+      { id: 'vision360', label: '02 · 360° Vision' },
+      { id: 'tyre', label: '03 · Tyre Pressure' },
+      { id: 'testdrive', label: '04 · Test Drive' },
+      { id: 'docs', label: 'Project Documents' }
+    ];
+
+    const SUBTABS = [
+      { id: 'overview', label: 'Process Overview' },
+      { id: 'operator', label: 'Operator Flow' },
+      { id: 'poc', label: 'PoC Flow' },
+      { id: 'production', label: 'Production Flow' },
+      { id: 'demo', label: 'Interactive Demo' }
+    ];
+
+    const state = {
+      page: 'summary',
+      summaryTab: 'poc',
+      subtab: { fitment: 'overview', vision360: 'overview', tyre: 'overview', testdrive: 'overview' },
+      // Scenario 1: Fitment Demo State
+      fitment: { step: 0, off: false, swimlane: false, err: '', qty: 1 },
+      // Scenario 2: 360 Vision Demo State
+      vision: { step: 0, prod: true, failQR: false, bad: false, notes: '', photo: false, device: 'MT93', approved: false },
+      // Scenario 3: Tyre Pressure Demo State
+      tyre: {
+        online: true, vin: '', count: 6, positions: [], axles: [], results: {}, server: {}, log: [], events: [], serial: 0, returned: false, completion: '', msg: '',
+        ops: [
+          { person: '', candidate: 0, method: 'QR', pos: null, ocr: '', text: '', bt: true, pending: null, unit: 'PSI', last: '' },
+          { person: '', candidate: 1, method: 'QR', pos: null, ocr: '', text: '', bt: true, pending: null, unit: 'PSI', last: '' }
+        ],
+        gauges: [
+          { battery: 86, registered: true, calibrated: true, sensor: true, zero: true, docked: false },
+          { battery: 86, registered: true, calibrated: true, sensor: true, zero: true, docked: false }
+        ],
+        pair: [0, 1]
+      },
+      // Scenario 4: Test Drive Demo State
+      drive: {
+        step: 0, online: false, connected: true, driver: '', vin: '',
+        started: false, submitted: false, synced: false, photos: [],
+        results: ['NOT DONE', 'NOT DONE'], defect: '', visited: 0, timer: null
+      },
+      // Doc Viewer & Editor State
+      docs: {
+        selectedId: null,
+        search: '',
+        category: 'All',
+        editing: false,
+        items: []
+      }
+    };
+
+    function initTyrePositions() {
+      const n = state.tyre.count;
+      const pos = ['Front Left', 'Front Right'];
+      for (let a = 1; pos.length < n; a++) {
+        const rem = n - pos.length;
+        if (rem >= 4) {
+          pos.push(`Axle ${a + 1} Left Outer`, `Axle ${a + 1} Right Outer`, `Axle ${a + 1} Left Inner`, `Axle ${a + 1} Right Inner`);
+        } else {
+          pos.push(`Axle ${a + 1} Left`, `Axle ${a + 1} Right`);
+        }
+      }
+      state.tyre.positions = pos;
+    }
+    initTyrePositions();
+
+    function initDocs() {
+      const baseDocs = Array.isArray(window.VECV_DOCS) ? window.VECV_DOCS : [];
+      let saved = {};
+      try {
+        saved = JSON.parse(localStorage.getItem('vecv_edited_docs_v1') || '{}');
+      } catch (e) { }
+      const custom = Array.isArray(saved.__custom) ? saved.__custom : [];
+      state.docs.items = [
+        ...baseDocs.map(d => ({
+          ...d,
+          originalContent: d.content,
+          content: saved[d.id] !== undefined ? saved[d.id] : d.content,
+          edited: saved[d.id] !== undefined
+        })),
+        ...custom
+      ];
+      if (state.docs.items.length) state.docs.selectedId = state.docs.items[0].id;
+    }
+    initDocs();
+
+    function openLightbox(src, caption) {
+      document.getElementById('lightImg').src = src;
+      document.getElementById('lightCaption').textContent = caption || '';
+      document.getElementById('lightbox').showModal();
+    }
+
+    function imgCard(src, caption) {
+      return `
+    <div class="img-frame" onclick="openLightbox('${src.replace(/'/g, "\\'")}', '${(caption || '').replace(/'/g, "\\'")}')">
+      <img src="${src}" alt="${caption || 'VECV visual'}">
+      <div class="img-caption">${caption} · <em>Click to enlarge</em></div>
+    </div>
+  `;
+    }
+
+    function setPage(p) {
+      state.page = p;
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setSubtab(scenario, tab) {
+      state.subtab[scenario] = tab;
+      render();
+    }
+
+    // ============================================================
+    // SCENARIO METADATA (PROCESS, OPERATOR, POC, PRODUCTION)
+    // ============================================================
+    const SCENARIOS = {
+      fitment: {
+        stage: 'STAGE 01 · ASSEMBLY LINE',
+        title: 'Digital Fitment & Traceability',
+        subtitle: 'VIN-specific Bill of Materials (BOM) verification using Newland MT93 handhelds to prevent wrong-part installation and maintain component traceability.',
+        kpis: [
+          { label: 'Primary Device', value: 'Newland MT93' },
+          { label: 'PoC Scope', value: '1 Station · 1 Operator' },
+          { label: 'Offline Support', value: 'Local Queue + Auto-Sync' },
+          { label: 'Sample VIN', value: 'ECV0012458' }
+        ],
+        heroImg: 'assets/fitment-flow.webp',
+        heroCaption: 'Stage 01 · Digital Fitment & Traceability flow',
+        overview: {
+          objective: 'Verify that every required component is fitted in the exact BOM quantity on each vehicle during assembly, eliminating manual paperwork and catching wrong parts before acceptance.',
+          boundary: 'Pilot runs alongside the existing physical assembly line. An invalid part or quantity stops digital acceptance only—it does not halt the physical conveyor.',
+          stack: [
+            ['Newland MT93', 'Industrial Android handheld for chassis & component QR scanning'],
+            ['BOM Validation Engine', 'Checks part eligibility, required quantities, and duplicate scans'],
+            ['Offline Local Storage', 'Queues provisional confirmations during Wi-Fi dropouts'],
+            ['Central Backend & Dashboard', 'Maintains VIN-level audit trail and supervisor visibility']
+          ]
+        },
+        operatorSteps: [
+          ['Operator Ready', 'Open Digital Fitment on the MT93 using the predefined station account.', 'MT93 shows Station 01, operator ID, and online/offline readiness.'],
+          ['Scan Chassis QR', 'Point the MT93 scanner at the vehicle frame QR code.', 'Loads VIN (e.g., ECV0012458) and fetches vehicle-specific BOM.'],
+          ['Load Station BOM', 'Review required part numbers and quantities for this station.', 'Sample BOM: Bracket (BRK001 × 1), Clamp (CLP002 × 2), Connector (CON003 × 1).'],
+          ['Scan Component QR', 'Scan the part label before fitting.', 'Wrong parts (e.g., P999) or already-fulfilled parts are immediately rejected.'],
+          ['Enter Quantity & Confirm', 'Enter fitted quantity and confirm only after physical installation.', 'Prevents premature digital sign-off.'],
+          ['Auto-Complete & Sync', 'All BOM items fulfilled; record syncs to supervisor dashboard.', 'Generates complete VIN audit history.']
+        ],
+        operatorImg: 'assets/fitment-operator.jpg',
+        operatorCaption: 'Stage 01 · Digital Fitment operator workflow',
+        poc: {
+          title: '4-Week On-Site Proof of Concept',
+          summary: 'Single assembly station trial with 1 Industrial Mobile Device (Newland MT93) and 1 operator running alongside the existing assembly line—invalid scans block digital acceptance only, never vehicle movement.',
+          points: [
+            'Hardware: 1 Newland MT93 handheld + existing plant Wi-Fi (with offline fallback).',
+            'Scope: 1 assembly station, sample BOM of 3–5 critical components.',
+            'Success Criteria: 100% wrong-part rejection accuracy, zero line stoppage, and complete VIN audit export.'
+          ],
+          img: 'assets/fitment-poc.jpg',
+          caption: 'Single-station PoC fitment verification'
+        },
+        production: {
+          title: 'Multi-Station Production Rollout',
+          summary: 'Multi-operator, multi-station shared VIN record across the entire assembly line with ERP/MES BOM integration.',
+          points: [
+            'Live ERP/SAP BOM synchronization per VIN.',
+            'Multiple operators on different stations updating the same VIN record concurrently.',
+            'Optional PLC/line interlocks before releasing chassis to 360° Vision Quality Gate.',
+            'Role-based supervisor analytics, shift reports, and defect/rework tracking.'
+          ],
+          img: 'assets/fitment-production.jpg',
+          caption: 'Production multi-station rollout & ERP/SAP BOM sync'
+        }
+      },
+      vision360: {
+        stage: 'STAGE 02 · QUALITY GATE',
+        title: '360° Vision Inspection',
+        subtitle: 'Automated camera capture & AI defect detection at the quality bay, paired with MT93 inspector verification and linked rework tracking.',
+        kpis: [
+          { label: 'PoC Cameras', value: '2 LH Tripods' },
+          { label: 'Production Rig', value: '12 Overhead + 2 Pit' },
+          { label: 'Key Checks', value: 'P02/R55 & P01/R62' },
+          { label: 'Approval', value: 'MT93 / Station PC' }
+        ],
+        heroImg: 'assets/vision360-flow.webp',
+        heroCaption: 'Stage 02 · 360° Vision Inspection flow',
+        overview: {
+          objective: 'Capture consistent multi-angle vehicle imagery at the quality gate, run AI visual checks on critical routing/components, and combine AI findings with human inspector sign-off.',
+          boundary: 'Approval records the accurate inspection result (PASS or FAIL) against the VIN; vehicle release interlocks require VECV confirmation.',
+          stack: [
+            ['PoC Camera Setup', '2 temporary left-hand tripod cameras positioned outside the yellow boundary'],
+            ['Production Camera Rig', '12 cameras on hanging aluminium fabricated structure + 2 underbody pit cameras'],
+            ['AI Vision Engine', 'Detects missing/misrouted components (e.g., Air Intake R55, Air Tank Y-Connector R62)'],
+            ['MT93 & Station PC', 'Displays AI warnings, captures manual photos, and records final approval']
+          ]
+        },
+        operatorSteps: [
+          ['Check Inspection Bay', 'Confirm truck is parked cleanly inside the yellow-box quality bay.', 'Production uses automated position sensors; PoC uses visual SOP.'],
+          ['Identify Truck (QR)', 'Read chassis QR code to load VIN and prior Fitment status.', 'Production uses automatic camera QR with MT93 handheld fallback.'],
+          ['Capture Multi-Angle Images', 'Trigger camera capture across configured viewpoints.', 'PoC triggers 2 tripods from Station PC; Production triggers 14 cameras automatically.'],
+          ['Review AI Findings', 'Inspect AI-flagged PASS/WARNING items on MT93 or PC.', 'Example: Air intake routing (PASS), Air tank Y-connector (WARNING).'],
+          ['Physical Verification', 'Inspector physically checks flagged zones & hidden points.', 'Records any defect missed by AI with photo evidence.'],
+          ['Approve & Sync', 'Sign off final PASS or FAIL record to central dashboard.', 'Linked rework & recheck history preserved per VIN.']
+        ],
+        operatorImg: 'Orange Truck Inspection Bay-1.png',
+        operatorCaption: 'Truck positioned inside the yellow-box quality inspection bay',
+        poc: {
+          title: '4-Week PoC · Option A (2 LH Tripod Cameras)',
+          summary: 'Two temporary left-hand side cameras outside the yellow boundary inspecting air intake routing (P02/R55) and air tank Y-connector (P01/R62).',
+          points: [
+            'No pit excavation or overhead gantry required for the 4-week trial.',
+            'Inspector scans chassis QR with MT93 and clicks Start Inspection on Station PC.',
+            'Week 4 deliverable: Live demo, rework with linked recheck, and accuracy benchmark vs. VECV inspector labels.'
+          ],
+          img: 'assets/vision360-poc.jpg',
+          caption: 'PoC Option A · 2 LH tripod cameras outside yellow line + cable cover + Station PC'
+        },
+        production: {
+          title: 'Production · 14-Camera Automated Gate',
+          summary: 'Permanent 12-camera overhead frame + 2 pit cameras with automatic QR reading, zero-click capture, and MES interlock.',
+          points: [
+            'Automatic vehicle arrival & position verification inside yellow outline.',
+            'Hands-free automatic camera QR identification (with MT93 fallback).',
+            'Full 360° + underbody coverage with automated AI scoring.',
+            'Digital release gate to Tyre Pressure & Wheel Alignment.'
+          ],
+          img: 'assets/vision360-production-flow.webp',
+          caption: 'Stage 02 · 360° Vision Inspection — Production Flow',
+          img2: 'assets/vision360-production-rig2.jpg',
+          caption2: 'Production · 14-Camera Hanging Aluminium Rig (Front, Plan & Side Views)'
+        }
+      },
+      tyre: {
+        stage: 'STAGE 03 · TYRE STATION (PRODUCTION ONLY)',
+        title: 'Digital Tyre Pressure Inspection',
+        subtitle: 'Parallel dual-operator, dual-ESP32-gauge inspection on one shared VIN session with Bluetooth telemetry and wheel-alignment interlock.',
+        kpis: [
+          { label: 'Hardware', value: '2 MT93 + 2 ESP32 Gauges' },
+          { label: 'Target Range', value: '95–105 PSI (Sample)' },
+          { label: 'Mode', value: 'Parallel Dual-Operator' },
+          { label: 'Gate Output', value: 'Digital Interlock' }
+        ],
+        heroImg: 'assets/tyre-pressure-flow.jpg',
+        heroCaption: 'Stage 03 · Parallel Digital Tyre Pressure flow',
+        overview: {
+          objective: 'Eliminate manual pressure logging errors by pairing custom Bluetooth ESP32 digital gauges with MT93 handhelds, supporting two operators inspecting the same truck simultaneously.',
+          boundary: 'No inflation facility at the digital station; failed tyres are corrected externally and undergo targeted reinspection within approved validity.',
+          stack: [
+            ['2× Custom ESP32 Gauges', 'Interchangeable registered digital gauges transmitting stable PSI/bar over Bluetooth'],
+            ['2× Newland MT93', 'Dynamic tyre position reservation, optional OCR slip scan, and range validation'],
+            ['Shared VIN Session', 'Consolidates both operators’ readings in real time (or queues offline)'],
+            ['Digital Alignment Interlock', 'Software-only interlock (no physical barrier) releases vehicle to Wheel Alignment once all tyres pass & sync']
+          ]
+        },
+        operatorSteps: [
+          ['Equipment Pickup & Pairing', 'Collect charged MT93 & ESP32 gauge; verify zero pressure & Bluetooth link.', 'Gauges are interchangeable across operators when idle.'],
+          ['Operator Identification', 'Authenticate via Employee QR or voice-registered name.', 'Both Operator 1 and Operator 2 join the same station.'],
+          ['Scan Chassis QR', 'Load VIN-specific axle count (6, 10, 12+ tyres) and approved PSI limits.', 'Prior stage warnings do not block tyre inspection.'],
+          ['Reserve Tyre & OCR Slip', 'Tap an available tyre position on MT93; optionally scan OCR slip.', 'Locked position prevents the second operator from duplicating it.'],
+          ['Measure & Auto-Validate', 'Connect ESP32 gauge to valve; stable reading streams via Bluetooth.', 'MT93 immediately marks PASS (95–105 PSI) or FAIL.'],
+          ['Targeted Reinspection & Release', 'Correct any failed tyres externally and remeasure.', 'When all tyres PASS and sync, Wheel Alignment gate unlocks automatically.']
+        ],
+        operatorImg: 'assets/tyre-operator.jpg',
+        operatorCaption: 'Stage 03 · Parallel dual-operator tyre pressure flow',
+        poc: {
+          title: 'Station Validation & Gauge Calibration Trial',
+          summary: 'Validate Bluetooth pairing stability, ESP32 gauge accuracy against master calibrated gauges, and dual-operator synchronization.',
+          points: [
+            'Test 2 custom ESP32 gauges across 6-wheel and 10-wheel chassis configurations.',
+            'Verify offline buffering when network drops mid-inspection.',
+            'Confirm zero duplicate position locking between Operator 1 and Operator 2.'
+          ],
+          img: 'VECV Digital Tyre Inspection Dashboard.png',
+          caption: 'Consolidated tyre pressure dashboard & audit log'
+        },
+        production: {
+          title: 'Connected Production Station & Alignment Interlock',
+          summary: 'Full production deployment with interchangeable gauge pool, live consolidated VIN dashboard, and automated Wheel Alignment digital software interlock (no physical barrier).',
+          points: [
+            'Automatic completion: no manual "Submit" button required once all tyres pass & sync.',
+            'Validity timer enforcement for reinspections after external inflation.',
+            'Full audit history: Position, PSI/Bar, Operator ID, Gauge ID, OCR reference, and Timestamp.'
+          ],
+          img: 'assets/tyre-production.jpg',
+          caption: 'Live production station dashboard & wheel alignment interlock'
+        }
+      },
+      testdrive: {
+        stage: 'STAGE 04 · TEST TRACK',
+        title: 'Test Track Inspection',
+        subtitle: 'Offline-first, voice-first hands-free test drive using Ray-Ban Meta Gen 2 glasses and a secured Newland MT93.',
+        kpis: [
+          { label: 'Wearable', value: 'Meta Gen 2 Glasses' },
+          { label: 'Compute/Hub', value: '1× Secured MT93' },
+          { label: 'Driver Mode', value: 'Zero Manual Touch' },
+          { label: 'Telemetry', value: 'GPS · Speed · Vib · Noise' }
+        ],
+        heroImg: 'assets/test-drive-flow.jpg',
+        heroCaption: 'Stage 04 · Hands-Free Test Track Inspection flow',
+        overview: {
+          objective: 'Enable drivers to complete dynamic track inspections safely with zero manual screen interaction while driving, using voice prompts via Meta glasses and automatic background telemetry on MT93.',
+          boundary: 'Driver interacts only via voice during track movement; start/end photos and final report review occur only while safely parked.',
+          stack: [
+            ['Ray-Ban Meta Gen 2', 'Hands-free voice guidance, spoken defect capture, and POV photo evidence'],
+            ['Newland MT93 (Secured)', 'Offline-first GPS geofencing, accelerometer/vibration, noise index, and local storage'],
+            ['Geofenced Track Zones', 'Automatic Entry, Bump/Noise, Acceleration, and Completion zone triggers'],
+            ['Scorecard & Sync', 'Auto-syncs route, telemetry, photos, and voice findings when back in Wi-Fi range']
+          ]
+        },
+        operatorSteps: [
+          ['Equipment Setup', 'Prepare Meta Gen 2 glasses and MT93; verify battery and Bluetooth link.', 'Confirm offline readiness before leaving bay.'],
+          ['Identify Driver & VIN (On Site Before Boarding)', 'Spoken name/employee QR + scan vehicle chassis QR with MT93 on site before entering the cab.', 'MT93 is secured inside the seat-belted passenger-seat box; zero phone handling in the driver’s seat.'],
+          ['Entry Zone (Auto GPS)', 'Automatic geofence detects track entry and captures start photo.', 'Background recording starts for speed, vibration, noise, and halts.'],
+          ['Bump & Acceleration Zones', 'Audio prompt asks about abnormal noise/vibration and acceleration.', 'Driver replies hands-free ("Pass" or "Defect").'],
+          ['Optional Defect / Photo', 'Driver can say "Record defect" or "Capture photo" anytime safely.', 'Tagged automatically with GPS coordinates and timestamp.'],
+          ['Park, Exit & Review', 'Completion zone captures end photo; driver parks, exits cab, and reviews scorecard on site.', 'Auto-syncs to central dashboard upon reconnection.']
+        ],
+        operatorImg: 'assets/TEST TRACJ DRIVER ADN CAB.webp',
+        operatorCaption: 'Stage 04 · Driver & Cab Equipment Reference (Meta Gen 2 + Seat-Belted Passenger Box)',
+        poc: {
+          title: '4-Week PoC · Hands-Free Circular Track',
+          summary: 'Single hardware set (1 Meta Gen 2 + 1 MT93) demonstrating zero-touch driving across Entry, Bump/Noise, Acceleration, and Completion zones.',
+          points: [
+            'Offline-first operation across the entire test track loop.',
+            '2 core voice checkpoints (Bump/Noise + Acceleration) + optional spoken defect.',
+            'Automatic start/end evidence and speed/vibration/noise summary.'
+          ],
+          img: 'assets/TEST TRACK 4 WEEK POC FLOW.webp',
+          caption: 'Stage 04 · Test Track Inspection — 4-Week PoC Flow'
+        },
+        production: {
+          title: 'Production Expansion & Full VECV Checklist',
+          summary: 'Expanded VECV-approved dynamic checklist, automated sensor anomaly thresholds, and MT93 voice fallback if glasses disconnect.',
+          points: [
+            'Expanded braking, steering, suspension, and cabin NVH voice checkpoints.',
+            'Automated vibration/noise threshold alerts correlated with GPS track segments.',
+            'Fleet-wide driver scorecard, defect escalation, and final vehicle release sign-off.'
+          ],
+          img: 'assets/TEST TRACK PRO FLOW.png',
+          caption: 'Stage 04 · Test Track Inspection — Production Flow'
+        }
+      }
+    };
+
+    // ============================================================
+    // RENDER: TOP NAV & ROUTER
+    // ============================================================
+    function render() {
+      const nav = document.getElementById('mainNav');
+      nav.innerHTML = PAGES.map(p =>
+        `<button class="${state.page === p.id ? 'active' : ''}" onclick="setPage('${p.id}')">${p.label}</button>`
+      ).join('');
+
+      const app = document.getElementById('app');
+      if (state.page === 'summary') {
+        app.innerHTML = renderSummary();
+      } else if (state.page === 'docs') {
+        app.innerHTML = renderDocsPage();
+      } else {
+        app.innerHTML = renderScenarioPage(state.page);
+      }
+    }
+
+    // ============================================================
+    // RENDER: SUMMARY PAGE
+    // ============================================================
+    function renderSummary() {
+      return `
+    <section class="scenario-hero">
+      <div>
+        <span class="badge">EXECUTIVE OVERVIEW · AI × VECV</span>
+        <h2>Digital Vehicle Quality Line — End-to-End Summary</h2>
+        <p>A unified, offline-first digital quality passport connecting Assembly Fitment, 360° Vision Inspection, Tyre Pressure Verification, and Test Track Validation against a single Vehicle Identification Number (VIN).</p>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi"><small>PoC Flow</small><strong>3 Stages</strong></div>
+        <div class="kpi"><small>Production Flow</small><strong>4 Connected Gates</strong></div>
+        <div class="kpi"><small>Overall Devices</small><strong>Industrial Mobile Device, Cameras, Custom Tyre Gauges &amp; Smart Glasses</strong></div>
+        <div class="kpi"><small>Deployment</small><strong>100% Local / Offline</strong></div>
+      </div>
+    </section>
+
+    <h3 style="margin:0 0 12px;">End-to-End Quality Pipeline (Click any stage to explore)</h3>
+    <div class="pipeline" style="margin-bottom:24px;">
+      <div class="pipe-node" onclick="setPage('fitment')">
+        <span class="badge">STAGE 01</span>
+        <h3 style="margin:8px 0 6px;">Digital Fitment</h3>
+        <p style="font-size:13px;color:var(--muted);margin:0 0 10px;">MT93 scans chassis &amp; part QRs against VIN-specific BOM to prevent wrong-part assembly.</p>
+        <span class="badge neutral">1× MT93 (PoC)</span>
+      </div>
+      <div class="pipe-node" onclick="setPage('vision360')">
+        <span class="badge">STAGE 02</span>
+        <h3 style="margin:8px 0 6px;">360° Vision</h3>
+        <p style="font-size:13px;color:var(--muted);margin:0 0 10px;">Automated multi-angle camera capture &amp; AI inspection paired with MT93 inspector sign-off.</p>
+        <span class="badge neutral">2 → 14 Cameras</span>
+      </div>
+      <div class="pipe-node" onclick="setPage('tyre')">
+        <span class="badge">STAGE 03</span>
+        <h3 style="margin:8px 0 6px;">Tyre Pressure</h3>
+        <p style="font-size:13px;color:var(--muted);margin:0 0 10px;">Parallel dual-operator, dual-ESP32-gauge Bluetooth measurement with alignment interlock.</p>
+        <span class="badge neutral">2× MT93 + 2× Gauges</span>
+      </div>
+      <div class="pipe-node" onclick="setPage('testdrive')">
+        <span class="badge">STAGE 04</span>
+        <h3 style="margin:8px 0 6px;">Test Drive</h3>
+        <p style="font-size:13px;color:var(--muted);margin:0 0 10px;">Hands-free voice-first track inspection using Meta Gen 2 glasses &amp; secured MT93 telemetry.</p>
+        <span class="badge neutral">Meta Gen 2 + MT93</span>
+      </div>
+    </div>
+
+    <div class="subtabs" style="margin-bottom:18px;">
+      <button class="${state.summaryTab === 'poc' ? 'active' : ''}" onclick="state.summaryTab='poc';render()">PoC End-to-End Flow (3 Stages · 4-Week Trial)</button>
+      <button class="${state.summaryTab === 'production' ? 'active' : ''}" onclick="state.summaryTab='production';render()">Production End-to-End Flow (4 Stages · Full Rollout)</button>
+    </div>
+
+    ${state.summaryTab === 'poc' ? `
+    <div class="card" style="margin-bottom:24px;">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;">
+        <div>
+          <h3 style="margin:0;">PoC End-to-End Flow &amp; Hardware Architecture (4-Week Trial)</h3>
+          <small style="color:var(--muted);">3 PoC stages · Tyre Pressure is excluded from PoC (Production Only)</small>
+        </div>
+        <span class="badge warn">PoC Scope · 3 Stages</span>
+      </div>
+
+      <div style="margin-bottom:16px;">
+        ${imgCard('assets/poc-architecture.webp', 'VECV Digital Vehicle Quality Line — 4-Week PoC Architecture')}
+      </div>
+
+      <div class="grid-3" style="margin-bottom:16px;">
+        <div style="border:1px solid var(--border);border-top:4px solid var(--brand);border-radius:10px;padding:14px;background:#fafbfc;cursor:pointer;" onclick="setPage('fitment')">
+          <span class="badge">POC STAGE 01 · FITMENT</span>
+          <h4 style="margin:8px 0 6px;">Digital Fitment</h4>
+          <ul style="padding-left:16px;margin:0;font-size:12.5px;color:var(--muted);line-height:1.55;">
+            <li><strong>1× Newland MT93:</strong> Rugged Android handheld at 1 pilot assembly station (1 operator).</li>
+            <li><strong>Offline Queue:</strong> Validates sample VIN BOM (<code>BRK001</code>, <code>CLP002</code>, <code>CON003</code>) alongside the line (blocks digital acceptance only, never stops vehicle movement).</li>
+          </ul>
+        </div>
+
+        <div style="border:1px solid var(--border);border-top:4px solid var(--brand);border-radius:10px;padding:14px;background:#fafbfc;cursor:pointer;" onclick="setPage('vision360')">
+          <span class="badge">POC STAGE 02 · 360° VISION</span>
+          <h4 style="margin:8px 0 6px;">360° Quality Gate (Option A)</h4>
+          <ul style="padding-left:16px;margin:0;font-size:12.5px;color:var(--muted);line-height:1.55;">
+            <li><strong>2× 8MP LH Tripod Cameras:</strong> Outside yellow line, no pit (<code>P02/R55</code> &amp; <code>P01/R62</code>).</li>
+            <li><strong>PoE Switch + Station PC + 1× MT93:</strong> Open chassis-cab inspection &amp; manual sign-off.</li>
+          </ul>
+        </div>
+
+        <div style="border:1px solid var(--border);border-top:4px solid var(--brand);border-radius:10px;padding:14px;background:#fafbfc;cursor:pointer;" onclick="setPage('testdrive')">
+          <span class="badge">POC STAGE 03 · TEST TRACK</span>
+          <h4 style="margin:8px 0 6px;">Test Drive</h4>
+          <ul style="padding-left:16px;margin:0;font-size:12.5px;color:var(--muted);line-height:1.55;">
+            <li><strong>Passenger-Seat Equipment Box:</strong> Seat-belt restrained box holding <strong>Newland MT93</strong> &amp; <strong>Meta Gen 2 charging case</strong>.</li>
+            <li><strong>Ray-Ban Meta Gen 2:</strong> Clear-lens glasses (voice prompts &amp; POV photos, no AR display).</li>
+          </ul>
+        </div>
+      </div>
+
+      <div style="border:1px solid var(--border);border-radius:10px;padding:12px 16px;background:#232b38;color:#fff;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+        <div style="font-size:13px;"><strong>PoC Central Backend &amp; VIN Trial Report</strong> — Aggregates Fitment + 360° Vision + Test Track per VIN</div>
+        <span class="badge" style="background:rgba(255,255,255,.15);color:#fff;">Non-Blocking Trial</span>
+      </div>
+    </div>
+    ` : `
+    <div class="card" style="margin-bottom:24px;">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;">
+        <div>
+          <h3 style="margin:0;">Production End-to-End Flow &amp; Hardware Architecture</h3>
+          <small style="color:var(--muted);">Full 4-stage factory &amp; track pipeline including Digital Tyre Pressure</small>
+        </div>
+        <span class="badge good">Production Scope · 4 Stages</span>
+      </div>
+
+      <div style="margin-bottom:16px;">
+        ${imgCard('assets/production-architecture.webp', 'VECV Digital Vehicle Quality Line — Production Architecture')}
+      </div>
+
+      <div class="grid-4" style="margin-bottom:16px;">
+        <div style="border:1px solid var(--border);border-top:4px solid var(--good);border-radius:10px;padding:14px;background:#fafbfc;cursor:pointer;" onclick="setPage('fitment')">
+          <span class="badge good">PROD STAGE 01 · FITMENT</span>
+          <h4 style="margin:8px 0 6px;">Multi-Station Fitment</h4>
+          <ul style="padding-left:16px;margin:0;font-size:12.5px;color:var(--muted);line-height:1.55;">
+            <li><strong>Multi-Operator MT93s:</strong> Concurrent VIN updates across assembly stations.</li>
+            <li><strong>ERP/SAP BOM + Interlock:</strong> Live BOM sync &amp; line release gating.</li>
+          </ul>
+        </div>
+
+        <div style="border:1px solid var(--border);border-top:4px solid var(--good);border-radius:10px;padding:14px;background:#fafbfc;cursor:pointer;" onclick="setPage('vision360')">
+          <span class="badge good">PROD STAGE 02 · 360° VISION</span>
+          <h4 style="margin:8px 0 6px;">14-Camera Automated Gate</h4>
+          <ul style="padding-left:16px;margin:0;font-size:12.5px;color:var(--muted);line-height:1.55;">
+            <li><strong>12 Hanging Aluminium-Structure + 2 Pit Cameras:</strong> Auto camera QR (MT93 fallback) &amp; zero-click capture.</li>
+            <li><strong>MES Gate + Rework:</strong> Linked recheck &amp; release.</li>
+          </ul>
+        </div>
+
+        <div style="border:1px solid var(--border);border-top:4px solid var(--good);border-radius:10px;padding:14px;background:#fafbfc;cursor:pointer;" onclick="setPage('tyre')">
+          <span class="badge good">PROD STAGE 03 · TYRE (PROD ONLY)</span>
+          <h4 style="margin:8px 0 6px;">Tyre Pressure</h4>
+          <ul style="padding-left:16px;margin:0;font-size:12.5px;color:var(--muted);line-height:1.55;">
+            <li><strong>2× MT93 + 2× Custom ESP32 Gauges:</strong> Parallel dual-operator Bluetooth readings (pre-inflated tyres).</li>
+            <li><strong>Digital Alignment Interlock:</strong> Software-only release to Wheel Alignment (no physical barrier).</li>
+          </ul>
+        </div>
+
+        <div style="border:1px solid var(--border);border-top:4px solid var(--good);border-radius:10px;padding:14px;background:#fafbfc;cursor:pointer;" onclick="setPage('testdrive')">
+          <span class="badge good">PROD STAGE 04 · TEST TRACK</span>
+          <h4 style="margin:8px 0 6px;">Full Test Track</h4>
+          <ul style="padding-left:16px;margin:0;font-size:12.5px;color:var(--muted);line-height:1.55;">
+            <li><strong>Passenger-Seat Box (MT93 + Meta Gen 2):</strong> Expanded VECV dynamic checklist &amp; MT93 voice fallback.</li>
+            <li><strong>Fleet Scorecard:</strong> NVH/suspension thresholds &amp; sign-off.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div style="border:1px solid var(--border);border-radius:10px;padding:14px 18px;background:linear-gradient(90deg,#1b222c,#2b1620);color:#fff;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+        <div>
+          <strong style="font-size:14px;">Production Central Backend · Full VIN Digital Passport &amp; MES Integration</strong>
+          <div style="font-size:12px;color:rgba(255,255,255,.78);">Aggregates Fitment BOM, 360° AI + Inspector Approval, Tyre PSI Audit Log, and Test Track Scorecard per VIN</div>
+        </div>
+        <span class="badge" style="background:rgba(255,255,255,.15);color:#fff;">Offline-First Auto-Sync</span>
+      </div>
+    </div>
+    `}
+
+    <div class="card" style="margin-bottom:24px;">
+      <h3 style="margin-top:0;">PoC vs. Production Comparison Matrix</h3>
+      <div style="overflow-x:auto;">
+        <table class="clean">
+          <thead>
+            <tr>
+              <th>Stage</th>
+              <th>PoC Scope (4-Week Trial)</th>
+              <th>Production Scope</th>
+              <th>Hardware Stack</th>
+              <th>Offline &amp; Interlock</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>01 · Digital Fitment</strong></td>
+              <td>1 assembly station, 1 operator, sample BOM (3–5 parts), runs alongside existing line (no line stoppage)</td>
+              <td>All stations, multi-operator concurrent VIN sync, live ERP/SAP BOM</td>
+              <td>Newland MT93 Android handheld</td>
+              <td>Offline queue on MT93; stops digital acceptance only (PoC)</td>
+            </tr>
+            <tr>
+              <td><strong>02 · 360° Vision</strong></td>
+              <td>2 LH tripod cameras outside yellow box (P02/R55 &amp; P01/R62), manual PC trigger</td>
+              <td>12 cameras on hanging aluminium fabricated structure + 2 pit cameras, auto QR &amp; auto capture, full 360° coverage</td>
+              <td>Industrial IP cameras, Station PC, MT93</td>
+              <td>Linked rework &amp; recheck; MES gate release in Production</td>
+            </tr>
+            <tr>
+              <td><strong>03 · Tyre Pressure</strong></td>
+              <td><em>Not in PoC (Production Only)</em></td>
+              <td>2 parallel operators, interchangeable ESP32 gauges, live VIN session</td>
+              <td>2× MT93 + 2× Custom ESP32 digital gauges</td>
+              <td>Offline buffering; auto Wheel Alignment software interlock</td>
+            </tr>
+            <tr>
+              <td><strong>04 · Test Drive</strong></td>
+              <td>Circular track, 2 voice checkpoints (Bump/Noise, Accel), start/end photos</td>
+              <td>Full VECV dynamic checklist, automated NVH thresholds, MT93 voice fallback</td>
+              <td>Ray-Ban Meta Gen 2 glasses + 1× MT93</td>
+              <td>100% offline-first on track; auto-syncs when parked in Wi-Fi</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0;">Unified Hardware &amp; Software Ecosystem</h3>
+      <ul style="padding-left:18px;margin:0;color:var(--muted);font-size:14px;">
+        <li><strong>Newland MT93:</strong> Common industrial Android handheld used across all 4 stages for QR scanning, offline caching, Bluetooth pairing, and supervisor/inspector sign-off.</li>
+        <li><strong>Central Backend &amp; VIN Passport:</strong> Single source of truth aggregating Fitment BOMs, 360° images/AI labels, Tyre PSI logs, and Test Track scorecards.</li>
+        <li><strong>Offline-First Architecture:</strong> Every station and the test track continue operating seamlessly during Wi-Fi dropouts and auto-sync upon reconnection.</li>
+      </ul>
+    </div>
+  `;
+    }
+
+    // ============================================================
+    // RENDER: UNIFIED SCENARIO PAGE
+    // ============================================================
+    function renderScenarioPage(id) {
+      const sc = SCENARIOS[id];
+      const visibleTabs = id === 'tyre' ? SUBTABS.filter(t => t.id !== 'poc') : SUBTABS;
+      const sub = (id === 'tyre' && state.subtab[id] === 'poc') ? 'overview' : state.subtab[id];
+      let body = '';
+
+      if (sub === 'overview') {
+        body = `
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="margin-top:0;">Process Objective &amp; Boundary</h3>
+          <p><strong>Objective:</strong> ${sc.overview.objective}</p>
+          <p><strong>Operating Boundary:</strong> ${sc.overview.boundary}</p>
+          <h4>Solution Components</h4>
+          <table class="clean">
+            <thead><tr><th>Component</th><th>Role</th></tr></thead>
+            <tbody>
+              ${sc.overview.stack.map(r => `<tr><td><strong>${r[0]}</strong></td><td>${r[1]}</td></tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0;">End-to-End Process Visual</h3>
+          ${imgCard(sc.heroImg, sc.heroCaption)}
+        </div>
+      </div>
+    `;
+      } else if (sub === 'operator') {
+        body = `
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="margin-top:0;">Operator Flow (Step-by-Step)</h3>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            ${sc.operatorSteps.map((s, idx) => `
+              <div style="border:1px solid var(--border);border-radius:10px;padding:12px 14px;background:#fafbfc;">
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+                  <span class="badge">Step 0${idx + 1}</span>
+                  <strong>${s[0]}</strong>
+                </div>
+                <p style="margin:4px 0;font-size:14px;">${s[1]}</p>
+                <small style="color:var(--muted);">${s[2]}</small>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0;">Shop-Floor / Track Operator Reference</h3>
+          ${imgCard(sc.operatorImg, sc.operatorCaption)}
+          <div style="margin-top:16px;padding:14px;border-radius:10px;background:var(--info-bg);border-left:4px solid var(--info);">
+            <strong>Try it live:</strong> Switch to the <strong>Interactive Demo</strong> tab to step through every operator action in the redesigned simulator.
+            <div style="margin-top:10px;">
+              <button class="btn primary sm" onclick="setSubtab('${id}','demo')">Launch Interactive Demo →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+      } else if (sub === 'poc') {
+        body = `
+      <div class="grid-2">
+        <div class="card">
+          <span class="badge warn">4-WEEK PROOF OF CONCEPT</span>
+          <h3 style="margin:10px 0 8px;">${sc.poc.title}</h3>
+          <p>${sc.poc.summary}</p>
+          <ul style="padding-left:18px;line-height:1.7;">
+            ${sc.poc.points.map(pt => `<li>${pt}</li>`).join('')}
+          </ul>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0;">PoC Visual Reference</h3>
+          ${imgCard(sc.poc.img, sc.poc.caption)}
+        </div>
+      </div>
+    `;
+      } else if (sub === 'production') {
+        body = `
+      <div class="grid-2">
+        <div class="card">
+          <span class="badge good">FULL PRODUCTION ARCHITECTURE</span>
+          <h3 style="margin:10px 0 8px;">${sc.production.title}</h3>
+          <p>${sc.production.summary}</p>
+          <ul style="padding-left:18px;line-height:1.7;">
+            ${sc.production.points.map(pt => `<li>${pt}</li>`).join('')}
+          </ul>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0;">Production Visual Reference</h3>
+          ${imgCard(sc.production.img, sc.production.caption)}
+          ${sc.production.img2 ? `<div style="margin-top:14px;">${imgCard(sc.production.img2, sc.production.caption2)}</div>` : ''}
+        </div>
+      </div>
+    `;
+      } else if (sub === 'demo') {
+        if (id === 'fitment') body = renderFitmentDemo();
+        if (id === 'vision360') body = renderVisionDemo();
+        if (id === 'tyre') body = renderTyreDemo();
+        if (id === 'testdrive') body = renderDriveDemo();
+      }
+
+      return `
+    <section class="scenario-hero">
+      <div>
+        <span class="badge">${sc.stage}</span>
+        <h2>${sc.title}</h2>
+        <p>${sc.subtitle}</p>
+      </div>
+      <div class="kpi-row">
+        ${sc.kpis.map(k => `<div class="kpi"><small>${k.label}</small><strong>${k.value}</strong></div>`).join('')}
+      </div>
+    </section>
+
+    <div class="subtabs">
+      ${visibleTabs.map(t => `<button class="${sub === t.id ? 'active' : ''}" onclick="setSubtab('${id}','${t.id}')">${t.label}</button>`).join('')}
+    </div>
+
+    ${body}
+  `;
+    }
+
+    // ============================================================
+    // DEMO 1: FITMENT (REDESIGNED IN UNIFIED UI)
+    // ============================================================
+    const FIT_STEPS = [
+      ['Operator ready', 'Open Digital Fitment on the MT93 using the predefined station account.', 'Operator'],
+      ['Scan chassis', 'Point the scanner at the frame QR to identify the vehicle.', 'Operator'],
+      ['Load BOM', 'Check the three part numbers mapped to this VIN in the sample BOM.', 'MT93 App'],
+      ['Scan part', 'Scan the bracket label. Try a wrong part to see how the app rejects it.', 'Operator'],
+      ['Enter quantity', 'Enter the number of brackets to fit. Only one is required.', 'Operator'],
+      ['Install & confirm', 'Install the bracket using the approved station procedure. Confirm only after physical installation.', 'Operator'],
+      ['Review PASS', 'The part matches the BOM, the quantity is valid and the operator confirmed installation.', 'Validation'],
+      ['Pending parts', 'Repeat the scan, quantity and confirmation cycle for two clamps and one connector.', 'MT93 App'],
+      ['Fitment complete', 'All three part numbers are fulfilled. Completion is automatic; it does not stop the physical line.', 'Validation'],
+      ['Dashboard', 'The supervisor reviews the VIN, accepted quantities and event history after synchronization.', 'Supervisor']
+    ];
+
+    function fitGo(k) {
+      state.fitment.step = Math.max(0, Math.min(9, k));
+      state.fitment.err = '';
+      render();
+    }
+    function fitNext() {
+      const f = state.fitment;
+      if (f.step === 4) {
+        const q = Number(document.getElementById('fitQty')?.value || 1);
+        if (q !== 1) {
+          f.err = 'FAIL · Required quantity is 1. Entered: ' + q;
+          render();
+          return;
+        }
+        f.qty = q;
+      }
+      if (f.step === 9) { fitGo(0); return; }
+      fitGo(f.step + 1);
+    }
+
+    function renderFitmentDemo() {
+      const f = state.fitment;
+      const i = f.step;
+      const bom = [
+        ['Bracket · BRK001', i >= 6 ? 1 : 0, 1],
+        ['Clamp · CLP002', i >= 8 ? 2 : 0, 2],
+        ['Connector · CON003', i >= 8 ? 1 : 0, 1]
+      ];
+      const bomHtml = bom.map(b =>
+        `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #2d3646;">
+      <span>${b[0]}</span><strong>${b[1]} / ${b[2]}</strong>
+    </div>`
+      ).join('');
+
+      const screens = [
+        `<p>Predefined account · <strong>Operator 01</strong></p><span class="badge good">Scanner Ready</span>`,
+        `<p>Scan frame QR code on chassis</p><div style="padding:10px;background:#232b38;border-radius:8px;">Sample VIN: <strong>ECV0012458</strong></div>`,
+        `<strong>Station 01 BOM</strong>${bomHtml}`,
+        `<strong>Scan Bracket · BRK001</strong><p style="font-size:13px;color:#9aa5b5;">Test invalid part rejection:</p><button class="btn sm" onclick="state.fitment.err='FAIL · P999 is not in this BOM. Rescan the correct part.';render()">Try Wrong Part (P999)</button>`,
+        `<strong>Enter Quantity (BRK001)</strong><p style="font-size:13px;color:#9aa5b5;">Required: 1 bracket</p><input id="fitQty" type="number" min="1" value="${f.qty}" style="width:100px;">`,
+        `<strong>Bracket × 1</strong><p>Is the part physically installed according to SOP?</p>`,
+        `<span class="badge good">PASS · BRK001</span><p style="margin-top:8px;">1 of 4 units recorded.${f.off ? ' Awaiting central sync.' : ''}</p>`,
+        `<strong>Remaining BOM Items</strong>${bomHtml}<div style="margin-top:10px;"><button class="btn sm" onclick="state.fitment.err='Already scanned · BRK001 quantity unchanged.';render()">Test Duplicate BRK001 Scan</button></div>`,
+        `<span class="badge good">4 / 4 Units Fitted</span>${bomHtml}`,
+        f.off
+          ? `<span class="badge warn">Queued Offline on MT93</span><p style="margin-top:8px;">Uncheck "Simulate Offline" to sync to Supervisor Dashboard.</p>`
+          : `<span class="badge good">VIN Record · Complete &amp; Synced</span>${bomHtml}<div style="margin-top:10px;font-size:12px;color:#9aa5b5;">Audit Trail: 01 VIN matched → 02 BRK001 ×1 → 03 CLP002 ×2 → 04 CON003 ×1 → 05 Central validation passed</div>`
+      ];
+      const ctaLabels = ['Start Fitment', 'Simulate VIN Scan', 'Scan First Part', 'Scan BRK001', 'Validate Quantity', 'Confirm Installed', 'Review Progress', 'Simulate Remaining Cycles', 'View Sync Status', 'Restart Demo'];
+
+      return `
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;">
+        <div>
+          <h3 style="margin:0;">Interactive Fitment Simulator (Station 01)</h3>
+          <small style="color:var(--muted);">Redesigned native MT93 &amp; Supervisor simulation</small>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center;">
+          <label style="font-size:13px;font-weight:600;cursor:pointer;">
+            <input type="checkbox" ${f.off ? 'checked' : ''} onchange="state.fitment.off=this.checked;render()"> Simulate Offline
+          </label>
+          <button class="btn sm" onclick="state.fitment.swimlane=!state.fitment.swimlane;render()">
+            ${f.swimlane ? 'Step Pills View' : 'Swimlane View'}
+          </button>
+        </div>
+      </div>
+
+      ${f.swimlane ? `
+        <div style="overflow-x:auto;margin-bottom:16px;">
+          <table class="clean">
+            <thead><tr><th>Role</th><th>Steps</th></tr></thead>
+            <tbody>
+              ${['Operator', 'MT93 App', 'Validation', 'Supervisor'].map(role => `
+                <tr>
+                  <td><strong>${role}</strong></td>
+                  <td style="display:flex;flex-wrap:wrap;gap:6px;">
+                    ${FIT_STEPS.map((s, idx) => s[2] === role ? `<button class="btn sm ${idx === i ? 'primary' : ''}" onclick="fitGo(${idx})">${idx + 1}. ${s[0]}</button>` : '').join('')}
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      ` : `
+        <div class="step-pills">
+          ${FIT_STEPS.map((s, idx) => `<button class="${idx === i ? 'active' : idx < i ? 'done' : ''}" onclick="fitGo(${idx})">${idx + 1}. ${s[0]}</button>`).join('')}
+        </div>
+      `}
+
+      <div class="grid-2">
+        <div class="card" style="background:#fafbfc;">
+          <span class="badge">STEP ${i + 1} OF 10 · ${FIT_STEPS[i][2]}</span>
+          <h3 style="margin:10px 0 6px;">${FIT_STEPS[i][0]}</h3>
+          <p style="color:var(--muted);">${FIT_STEPS[i][1]}</p>
+          ${imgCard(`assets/fitment-step-${String(i+1).padStart(2,'0')}.jpg`, `Step ${String(i+1).padStart(2,'0')} · ${FIT_STEPS[i][0]}`)}
+        </div>
+
+        <div class="device-box" style="display:flex;flex-direction:column;justify-content:space-between;">
+          <div>
+            <div class="device-head">
+              <strong>${i === 9 ? 'SUPERVISOR DASHBOARD' : 'NEWLAND MT93 · DIGITAL FITMENT'}</strong>
+              <span>Station 01 · ${f.off ? 'Offline (Provisional)' : 'Online'} ${i >= 2 ? '· ECV0012458' : ''}</span>
+            </div>
+            <div style="min-height:180px;">${screens[i]}</div>
+            ${f.err ? `<div style="margin-top:12px;padding:10px;border-radius:8px;background:var(--bad-bg);color:var(--bad);font-size:13px;font-weight:600;">${f.err}</div>` : ''}
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:18px;padding-top:12px;border-top:1px solid #2d3646;">
+            <button class="btn sm" ${i === 0 ? 'disabled' : ''} onclick="fitGo(${i - 1})">← Previous</button>
+            <button class="btn primary" onclick="fitNext()">${ctaLabels[i]} →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+    }
+
+    // ============================================================
+    // DEMO 2: 360° VISION (REDESIGNED IN UNIFIED UI)
+    // ============================================================
+    function renderVisionDemo() {
+      const v = state.vision;
+      const p = v.prod;
+      const i = v.step;
+      const steps = [
+        ['Check the inspection bay', p ? 'Confirm the truck sits cleanly inside the yellow outline.' : 'Check that both tripod bases sit outside the yellow line with a clear view.', 'Inspector', 'Orange Truck Inspection Bay-1.png'],
+        ['Identify the truck', p && !v.failQR ? 'Overhead camera reads chassis QR automatically.' : 'Inspector scans chassis QR code with MT93 handheld.', p && !v.failQR ? 'Camera & AI' : 'Inspector', 'QR Inspection in the Truck Assembly Bay-4.png'],
+        ['Load vehicle record', 'Shared database fetches VIN ECV0012458, Fitment PASS status, and checklist.', 'Shared System', 'Vehicle Inspection Dashboard in Factory Bay-6.png'],
+        ['Capture images', p ? '12 cameras on hanging aluminium fabricated structure + 2 pit cameras capture automatically.' : 'Inspector triggers 2 LH tripod cameras from Station PC.', 'Camera & AI', 'Industrial Truck Inspection Scan-8.png'],
+        ['Read AI results', 'AI reports: Air intake routing (P02/R55) PASS · Air tank Y-connector (P01/R62) WARNING.', 'Camera & AI', 'Augmented Reality Truck Inspection-9.png'],
+        ['Check truck in person', 'Inspector verifies WARNING and hidden points physically on the truck.', 'Inspector', 'Truck Inspector Checking Chassis Components-10.png'],
+        ['Approve inspection record', 'Confirm combined AI + manual findings on MT93 or Station PC.', 'Inspector', '360° Vehicle Inspection Approval-3.png'],
+        ['Inspection complete', `VIN ECV0012458 · ${v.bad ? 'FAIL' : 'PASS'} synced across PC, MT93, and Dashboard.`, 'Shared System', 'Smart Factory Truck Inspection Dashboard-7.png']
+      ];
+      const cur = steps[i];
+      const canNext = !(i === 5 && (!document.getElementById('vOk')?.checked || (v.bad && (!v.notes.trim() || !v.photo)))) && !(i === 6 && !v.approved);
+
+      return `
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;">
+        <div>
+          <h3 style="margin:0;">Interactive 360° Vision Simulator</h3>
+          <small style="color:var(--muted);">Switch between PoC (2 tripods) and Production (14 cameras)</small>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <select onchange="state.vision.prod=this.value==='prod';state.vision.step=0;state.vision.failQR=false;render()" style="padding:7px 10px;border-radius:8px;border:1px solid var(--border);">
+            <option value="poc" ${!p ? 'selected' : ''}>PoC · 2 Tripod Cameras</option>
+            <option value="prod" ${p ? 'selected' : ''}>Production · 14 Cameras</option>
+          </select>
+          <button class="btn sm" onclick="state.vision={step:0,prod:state.vision.prod,failQR:false,bad:false,notes:'',photo:false,device:'MT93',approved:false};render()">Reset</button>
+        </div>
+      </div>
+
+      <div class="step-pills">
+        ${steps.map((s, idx) => `<button class="${idx === i ? 'active' : idx < i ? 'done' : ''}" onclick="state.vision.step=${idx};render()">${idx + 1}. ${s[0]}</button>`).join('')}
+      </div>
+
+      <div class="grid-2">
+        <div class="card" style="background:#fafbfc;">
+          <span class="badge">STEP ${i + 1} OF 8 · ${cur[2]}</span>
+          <h3 style="margin:10px 0 6px;">${cur[0]}</h3>
+          <p style="color:var(--muted);">${cur[1]}</p>
+          ${imgCard(cur[3], cur[0])}
+        </div>
+
+        <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
+          <div>
+            <h4 style="margin-top:0;">Station &amp; Inspector Controls</h4>
+            <div style="padding:12px;border-radius:8px;background:var(--bg);margin-bottom:14px;font-size:13px;">
+              <strong>VIN:</strong> ECV0012458 &nbsp;|&nbsp; <strong>Fitment:</strong> <span class="badge good">PASS</span> &nbsp;|&nbsp; <strong>Rig:</strong> ${p ? '14 Cameras' : '2 LH Tripods'}
+            </div>
+
+            ${i === 1 && p ? `
+              <label style="display:block;margin-bottom:12px;font-size:13px;">
+                <input type="checkbox" ${v.failQR ? 'checked' : ''} onchange="state.vision.failQR=this.checked;render()"> Simulate unreadable camera QR (fallback to MT93)
+              </label>
+            ` : ''}
+
+            ${i === 4 ? `
+              <div style="padding:12px;border:1px solid var(--border);border-radius:8px;">
+                <div>Air Intake Routing (P02 / R55): <span class="badge good">PASS</span></div>
+                <div style="margin-top:8px;">Air Tank Y-Connector (P01 / R62): <span class="badge warn">WARNING</span></div>
+              </div>
+            ` : ''}
+
+            ${i === 5 ? `
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                <label><input type="checkbox" checked onchange="render()"> I checked both AI findings and hidden points</label>
+                <select onchange="state.vision.bad=this.value==='fail';render()" style="padding:8px;border-radius:8px;border:1px solid var(--border);">
+                  <option value="pass" ${!v.bad ? 'selected' : ''}>All checks pass</option>
+                  <option value="fail" ${v.bad ? 'selected' : ''}>Defect found</option>
+                </select>
+                ${v.bad ? `
+                  <textarea rows="3" placeholder="Describe the defect..." oninput="state.vision.notes=this.value" style="padding:8px;border-radius:8px;border:1px solid var(--border);">${v.notes}</textarea>
+                  <label><input type="checkbox" ${v.photo ? 'checked' : ''} onchange="state.vision.photo=this.checked;render()"> Simulate attaching defect photo</label>
+                ` : ''}
+              </div>
+            ` : ''}
+
+            ${i === 6 ? `
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                <label>Approve using:
+                  <select onchange="state.vision.device=this.value" style="padding:6px;border-radius:6px;border:1px solid var(--border);">
+                    <option ${v.device === 'MT93' ? 'selected' : ''}>MT93</option>
+                    <option ${v.device === 'Station PC' ? 'selected' : ''}>Station PC</option>
+                  </select>
+                </label>
+                <label><input type="checkbox" ${v.approved ? 'checked' : ''} onchange="state.vision.approved=this.checked;render()"> I reviewed all AI and manual results</label>
+              </div>
+            ` : ''}
+
+            ${i === 7 ? `
+              <div style="padding:14px;border-radius:10px;background:${v.bad ? 'var(--bad-bg)' : 'var(--good-bg)'};color:${v.bad ? 'var(--bad)' : 'var(--good)'};font-weight:700;">
+                Result: ${v.bad ? 'FAIL · Defect Recorded' : 'PASS · Warning Cleared'} (Approved on ${v.device})
+              </div>
+            ` : ''}
+          </div>
+
+          <div style="display:flex;justify-content:space-between;margin-top:18px;padding-top:12px;border-top:1px solid var(--border);">
+            <button class="btn" ${i === 0 ? 'disabled' : ''} onclick="state.vision.step--;render()">← Back</button>
+            <button class="btn primary" ${i === 6 && !v.approved ? 'disabled' : ''} onclick="if(state.vision.step===7){state.vision.step=0;state.vision.approved=false;}else{state.vision.step++;}render()">
+              ${i === 7 ? 'Restart Demo' : 'Next Step →'}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+    }
+
+    // ============================================================
+    // DEMO 3: TYRE PRESSURE (REDESIGNED FROM VECV-Tyre-Pressure-Mockup (1).html)
+    // ============================================================
+    const TYRE_PEOPLE = [['Ravi Kumar', 'EMP-1024'], ['Amit Sharma', 'EMP-1025'], ['Neha Patel', 'EMP-1026']];
+
+    function tyreEvent(txt) {
+      state.tyre.events.unshift({ time: new Date().toLocaleTimeString(), text: txt });
+      if (state.tyre.events.length > 20) state.tyre.events.pop();
+    }
+    function tyreNotify(txt) {
+      state.tyre.msg = txt;
+      render();
+    }
+    function tyreGaugeReady(i) {
+      const t = state.tyre;
+      const g = t.gauges[t.pair[i]];
+      return t.ops[i].bt && g.battery >= 15 && g.registered && g.calibrated && g.sensor && g.zero && !g.docked;
+    }
+    function tyreReset() {
+      const t = state.tyre;
+      t.online = true; t.vin = ''; t.positions = []; t.axles = []; t.results = {}; t.server = {}; t.log = []; t.events = [];
+      t.serial = 0; t.returned = false; t.completion = ''; t.msg = '';
+      t.ops = [0, 1].map(idx => ({ person: '', candidate: idx, method: 'QR', pos: null, ocr: '', text: '', bt: true, pending: null, unit: 'PSI', last: '' }));
+      t.pair = [0, 1];
+      render();
+    }
+    function tyreScanVIN() {
+      const t = state.tyre;
+      const n = Number(document.getElementById('tyreVehicleSelect')?.value ?? t.count);
+      t.count = n;
+      t.msg = '';
+      if (!n) {
+        t.vin = ''; t.positions = []; t.axles = [];
+        tyreNotify('Unknown VIN — verify vehicle master. No configuration loaded.');
+        return;
+      }
+      const v = 'ECV-DEMO-' + String(n).padStart(2, '0');
+      t.vin = v; t.positions = []; t.axles = []; t.results = {}; t.server = {}; t.log = []; t.returned = false; t.completion = '';
+      t.ops.forEach(o => { o.pos = null; o.ocr = ''; o.text = ''; o.pending = null; o.last = ''; });
+      const cfg = { 4: [2, 2], 6: [2, 4], 8: [2, 2, 4], 10: [2, 4, 4], 12: [2, 2, 4, 4] }[n];
+      cfg.forEach((c, a) => {
+        const left = [], right = [];
+        ['Left', 'Right'].forEach(side => {
+          const dest = side === 'Left' ? left : right;
+          for (const suffix of (c === 2 ? [''] : [' Outer', ' Inner'])) {
+            dest.push(t.positions.length);
+            t.positions.push((a === 0 ? 'Front' : 'Axle ' + (a + 1)) + ' ' + side + suffix);
+          }
+        });
+        t.axles.push([left, right]);
+      });
+      tyreEvent('VIN ' + v + ' loaded · ' + n + ' configured tyres');
+      render();
+    }
+    function tyreIdentify(i, method) {
+      const t = state.tyre, o = t.ops[i], p = TYRE_PEOPLE[o.candidate];
+      if (t.ops.some((x, k) => k !== i && x.person === p[1])) {
+        tyreNotify('Operator already active on the other MT93. Select another name.');
+        return;
+      }
+      o.person = p[1]; o.method = method; t.msg = '';
+      tyreEvent('MT93-0' + (i + 1) + ' confirmed ' + p[0] + ' via ' + method);
+      render();
+    }
+    function tyreReserve(i, j) {
+      const t = state.tyre, o = t.ops[i];
+      if (!t.vin || !o.person || !tyreGaugeReady(i) || o.pending || !Number.isInteger(j) || !t.positions[j]) return;
+      if (t.ops.some((x, k) => k !== i && x.pos === j)) { tyreNotify('Tyre is reserved by the other operator.'); return; }
+      if (t.results[j]?.pass) { tyreNotify('This tyre already has a passing reading.'); return; }
+      if (t.results[j] && !t.results[j].pass && !t.returned) { tyreNotify('Click "Return after external correction" before remeasurement.'); return; }
+      o.pos = j; o.ocr = ''; o.text = ''; o.last = ''; t.msg = '';
+      tyreEvent('MT93-0' + (i + 1) + ' reserved ' + t.positions[j]);
+      render();
+    }
+    function tyreMapSelect(j) {
+      const t = state.tyre;
+      const i = t.ops.findIndex(o => o.person && tyreGaugeReady(t.ops.indexOf(o)) && !o.pending && o.pos === null);
+      if (i < 0) { tyreNotify('Identify an available operator first (MT93-01 or MT93-02).'); return; }
+      tyreReserve(i, j);
+    }
+    function tyreOCR(i, mode) {
+      const o = state.tyre.ops[i];
+      if (o.pos === null || o.pending) return;
+      o.ocr = mode;
+      o.text = mode === 'Scanned' ? 'SLIP-' + (210 + o.pos) : '';
+      render();
+    }
+    function tyreReceive(i, value) {
+      const t = state.tyre, o = t.ops[i];
+      if (o.pos === null || !['Scanned', 'Skipped'].includes(o.ocr) || !tyreGaugeReady(i) || o.pending || !t.vin) return;
+      const r = {
+        id: 'M-' + String(++t.serial).padStart(4, '0'), vin: t.vin, j: o.pos, pos: t.positions[o.pos],
+        p: value, pass: value >= 95 && value <= 105, op: i + 1, operator: o.person, g: t.pair[i] + 1,
+        ocr: o.ocr + (o.text ? ' (' + o.text + ')' : ''), time: new Date().toLocaleTimeString(), synced: false, valid: true
+      };
+      tyreAccept(i, r);
+    }
+    function tyreAccept(i, r) {
+      const t = state.tyre, o = t.ops[i];
+      r.synced = t.online;
+      t.log.unshift(r);
+      t.results[r.j] = r;
+      if (t.online) t.server[r.j] = r;
+      o.last = r.p + ' PSI · ' + (r.pass ? 'PASS' : 'FAIL') + ' · ' + (t.online ? 'Synced' : 'Local queue');
+      tyreEvent(r.id + ' · ' + r.pos + ' · ' + r.p + ' PSI · ' + (r.pass ? 'PASS' : 'FAIL') + (t.online ? ' · backend acknowledged' : ' · saved locally'));
+      o.pos = null; o.ocr = ''; o.text = ''; o.pending = null; t.msg = '';
+      if (tyreReady() && !t.completion) {
+        t.completion = new Date().toLocaleTimeString();
+        tyreEvent('Automatic completion · digital alignment enabled');
+      }
+      render();
+    }
+    function tyreSimDrop(i) {
+      const t = state.tyre, o = t.ops[i];
+      if (o.pos === null || !['Scanned', 'Skipped'].includes(o.ocr) || !tyreGaugeReady(i) || o.pending) return;
+      o.pending = {
+        id: 'M-' + String(++t.serial).padStart(4, '0'), vin: t.vin, j: o.pos, pos: t.positions[o.pos],
+        p: 100, pass: true, op: i + 1, operator: o.person, g: t.pair[i] + 1,
+        ocr: o.ocr + (o.text ? ' (' + o.text + ')' : ''), time: new Date().toLocaleTimeString(), synced: false, valid: true
+      };
+      o.bt = false;
+      tyreEvent('Gauge G-0' + (t.pair[i] + 1) + ' retained unacknowledged 100 PSI reading');
+      render();
+    }
+    function tyreToggleBT(i) {
+      const t = state.tyre, o = t.ops[i];
+      o.bt = !o.bt;
+      if (o.bt && o.pending && tyreGaugeReady(i)) tyreAccept(i, o.pending);
+      else render();
+    }
+    function tyreToggleNet() {
+      const t = state.tyre;
+      t.online = !t.online;
+      if (t.online) {
+        t.log.filter(r => r.valid && !r.synced).forEach(r => { r.synced = true; t.server[r.j] = r; });
+        tyreEvent('Network restored · pending valid measurements acknowledged');
+      } else {
+        tyreEvent('Network unavailable · local queue enabled');
+      }
+      render();
+    }
+    function tyreReady() {
+      const t = state.tyre;
+      return !!t.vin && t.positions.length > 0 && t.positions.every((_, j) => t.server[j]?.pass && t.server[j]?.valid && t.results[j]?.id === t.server[j]?.id);
+    }
+
+    function renderTyreDemo() {
+      const t = state.tyre;
+      const isReady = tyreReady();
+      const hasFail = Object.values(t.results).some(r => !r.pass);
+      const passedCount = Object.values(t.results).filter(r => r.pass).length;
+      const failedCount = Object.values(t.results).filter(r => !r.pass).length;
+      const queuedCount = Object.values(t.results).filter(r => !r.synced).length;
+      const gateClass = isReady ? 'good' : hasFail ? 'bad' : 'warn';
+      const gateTitle = isReady ? 'READY — Digital Wheel Alignment Enabled (UNLOCKED)' : hasFail ? 'STOP — Pressure Failure (External Correction Required)' : 'WAIT — Digital Wheel Alignment Locked (LOCKED)';
+
+      return `
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;">
+        <div>
+          <h3 style="margin:0;">Live Tyre Pressure Inspection (Production · Station 03)</h3>
+          <small style="color:var(--muted);">2 Operators · 2 Industrial Mobile Devices (MT93) · 2 Custom ESP32 Bluetooth Gauges · 95–105 PSI</small>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <select id="tyreVehicleSelect" style="padding:7px;border-radius:8px;border:1px solid var(--border);">
+            <option value="6" ${t.count === 6 ? 'selected' : ''}>Demo VIN · 6 tyres</option>
+            <option value="4" ${t.count === 4 ? 'selected' : ''}>Demo VIN · 4 tyres</option>
+            <option value="8" ${t.count === 8 ? 'selected' : ''}>Demo VIN · 8 tyres</option>
+            <option value="10" ${t.count === 10 ? 'selected' : ''}>Demo VIN · 10 tyres</option>
+            <option value="12" ${t.count === 12 ? 'selected' : ''}>Demo VIN · 12 tyres</option>
+            <option value="0" ${t.count === 0 ? 'selected' : ''}>Unknown VIN</option>
+          </select>
+          <button class="btn primary sm" onclick="tyreScanVIN()">Scan Chassis QR</button>
+          <button class="btn sm" onclick="tyreToggleNet()">${t.online ? '● Network Online' : '○ Network Offline'}</button>
+          <button class="btn sm" onclick="if(!t.ops.some(o=>o.pos!==null||o.pending)){t.pair.reverse();t.ops.forEach(o=>o.bt=true);tyreEvent('Gauge pairing swapped');render();}else{tyreNotify('Release active tyre reservations before swapping gauges.');}">Swap Gauges</button>
+          <button class="btn sm" onclick="tyreReset()">Reset</button>
+        </div>
+      </div>
+
+      ${t.msg ? `<div style="margin-bottom:12px;padding:10px 14px;border-radius:8px;background:var(--warn-bg);color:var(--warn);font-size:13px;font-weight:600;">${t.msg}</div>` : ''}
+
+      <div class="grid-4" style="margin-bottom:14px;">
+        <div class="kpi"><small>Required Tyres</small><strong>${t.positions.length}</strong></div>
+        <div class="kpi"><small>Passed</small><strong style="color:var(--good)">${passedCount}</strong></div>
+        <div class="kpi"><small>Failed</small><strong style="color:${failedCount ? 'var(--bad)' : 'var(--ink)'}">${failedCount}</strong></div>
+        <div class="kpi"><small>Queued Sync</small><strong>${queuedCount}</strong></div>
+      </div>
+
+      <div style="margin-bottom:16px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 14px;border-radius:10px;background:var(--bg);border:1px solid var(--border);">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <strong>VIN:</strong> ${t.vin || 'Awaiting Chassis QR'}
+          ${t.vin ? `<span class="badge good">Fitment PASS</span><span class="badge warn">360° Pending (Advisory)</span>` : ''}
+        </div>
+        <span class="badge ${gateClass}">${gateTitle}</span>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:18px;">
+        <div class="card" style="background:#fafbfc;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <h4 style="margin:0;">Vehicle Tyre Layout</h4>
+            <small style="color:var(--muted);">Click an open tyre to reserve</small>
+          </div>
+          ${t.vin ? `
+            <div style="text-align:center;font-size:11px;font-weight:700;color:var(--muted);padding:6px;border:1px dashed var(--border);border-radius:8px;margin-bottom:10px;">FRONT CAB</div>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              ${t.axles.map((ax, k) => `
+                <div class="tyre-grid">
+                  <div style="display:flex;flex-direction:column;gap:6px;">
+                    ${ax[0].map(j => {
+                      const r = t.results[j], busy = t.ops.findIndex(o => o.pos === j);
+                      const cls = busy >= 0 ? 'busy' : r ? (!r.synced ? 'pending' : r.pass ? 'pass' : 'fail') : 'pending';
+                      return `<button class="tyre-btn ${cls}" onclick="tyreMapSelect(${j})"><strong>${t.positions[j]}</strong><br><small>${busy>=0 ? 'OP '+(busy+1)+' Reserved' : r ? r.p+' PSI · '+(r.synced?(r.pass?'PASS':'FAIL'):'Queued') : 'Pending'}</small></button>`;
+                    }).join('')}
+                  </div>
+                  <div class="axle-label">A${k+1}</div>
+                  <div style="display:flex;flex-direction:column;gap:6px;">
+                    ${ax[1].map(j => {
+                      const r = t.results[j], busy = t.ops.findIndex(o => o.pos === j);
+                      const cls = busy >= 0 ? 'busy' : r ? (!r.synced ? 'pending' : r.pass ? 'pass' : 'fail') : 'pending';
+                      return `<button class="tyre-btn ${cls}" onclick="tyreMapSelect(${j})"><strong>${t.positions[j]}</strong><br><small>${busy>=0 ? 'OP '+(busy+1)+' Reserved' : r ? r.p+' PSI · '+(r.synced?(r.pass?'PASS':'FAIL'):'Queued') : 'Pending'}</small></button>`;
+                    }).join('')}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          ` : '<p style="color:var(--muted);font-size:13px;">Click <strong>Scan Chassis QR</strong> above to load the vehicle tyre map.</p>'}
+
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--border);">
+            <button class="btn sm" onclick="if(!Object.values(state.tyre.results).some(r=>!r.pass)){tyreNotify('No failed tyre awaiting external correction.');return;}state.tyre.returned=true;tyreEvent('VIN returned after external correction');render();">Return After External Correction</button>
+            <button class="btn sm" onclick="if(!state.tyre.vin||!Object.keys(state.tyre.results).length)return;state.tyre.log.forEach(r=>r.valid=false);state.tyre.results={};state.tyre.server={};state.tyre.returned=false;state.tyre.completion='';tyreEvent('Validity expired · full reinspection required');render();">Simulate Validity Expiry</button>
+          </div>
+          <small style="display:block;color:var(--muted);margin-top:6px;">No inflation station at bay. Failed pressure is corrected externally; expiry requires fresh measurements.</small>
+        </div>
+
+        <div class="mt93-phones">
+          ${t.ops.map((o, idx) => {
+            const g = t.gauges[t.pair[idx]];
+            const readyG = tyreGaugeReady(idx);
+            const hasPos = o.pos !== null;
+            const allowed = hasPos && ['Scanned', 'Skipped'].includes(o.ocr) && readyG && !o.pending;
+            const other = t.ops[1 - idx];
+            const dispVal = o.pending || o.last ? (o.unit === 'bar' ? ((o.pending ? 100 : Number(o.last.split(' ')[0])) * 0.0689476).toFixed(2) : (o.pending ? '100.0' : o.last.split(' ')[0])) : '—';
+            return `
+            <div class="mt93-phone">
+              <div class="mt93-notch">
+                <span><strong>MT93-0${idx + 1}</strong></span>
+                <div class="mt93-speaker"></div>
+                <span>G-0${t.pair[idx] + 1} · ${g.battery}%</span>
+              </div>
+              <div class="mt93-screen">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                  <span class="badge ${readyG ? 'good' : 'bad'}">${readyG ? '✓ Ready' : 'Blocked'}</span>
+                  <button class="btn sm" onclick="tyreToggleBT(${idx})">${o.bt ? 'BLE On' : 'Reconnect BLE'}</button>
+                </div>
+
+                <div style="font-size:11px;color:#9aa5b5;font-weight:700;">1 · OPERATOR IDENTITY</div>
+                <select ${hasPos ? 'disabled' : ''} onchange="state.tyre.ops[${idx}].candidate=Number(this.value);state.tyre.ops[${idx}].person='';render()">
+                  ${TYRE_PEOPLE.map((p, k) => `<option value="${k}" ${k===o.candidate?'selected':''}>${p[0]} · ${p[1]}</option>`).join('')}
+                </select>
+                <div style="display:flex;gap:6px;">
+                  <button class="btn sm" style="flex:1;" ${hasPos ? 'disabled' : ''} onclick="tyreIdentify(${idx},'QR')">Employee QR</button>
+                  <button class="btn sm" style="flex:1;" ${hasPos ? 'disabled' : ''} onclick="tyreIdentify(${idx},'Voice')">Spoken Name</button>
+                </div>
+                ${o.person ? `<span class="badge good">✓ ${TYRE_PEOPLE[o.candidate][0]} (${o.method})</span>` : '<small style="color:#9aa5b5;">Select &amp; confirm operator</small>'}
+
+                <div style="font-size:11px;color:#9aa5b5;font-weight:700;margin-top:2px;">2 · TYRE POSITION</div>
+                <select ${!t.vin || !o.person || !readyG || o.pending ? 'disabled' : ''} onchange="tyreReserve(${idx}, Number(this.value))">
+                  <option value="-1" ${!hasPos ? 'selected' : ''}>Select available tyre...</option>
+                  ${t.positions.map((p, j) => `<option value="${j}" ${o.pos===j?'selected':''} ${other.pos===j||t.results[j]?.pass||(t.results[j]&&!t.returned)?'disabled':''}>${p}</option>`).join('')}
+                </select>
+
+                <div style="font-size:11px;color:#9aa5b5;font-weight:700;margin-top:2px;">3 · WHITE SLIP OCR (OPTIONAL)</div>
+                <div style="display:flex;gap:6px;">
+                  <button class="btn sm" style="flex:1;" ${!hasPos || o.pending ? 'disabled' : ''} onclick="tyreOCR(${idx},'Scanned')">Scan OCR</button>
+                  <button class="btn sm" style="flex:1;" ${!hasPos || o.pending ? 'disabled' : ''} onclick="tyreOCR(${idx},'Skipped')">Skip</button>
+                </div>
+                <small style="color:#9aa5b5;">${o.ocr === 'Scanned' ? 'Recognized: ' + o.text : (o.ocr || 'Awaiting scan')}</small>
+
+                <div style="font-size:11px;color:#9aa5b5;font-weight:700;margin-top:2px;">4 · GAUGE MEASUREMENT</div>
+                <div class="mt93-lcd">
+                  <small style="color:#9aa5b5;">CUSTOM ESP32 · G-0${t.pair[idx] + 1}</small>
+                  <div style="font-size:24px;font-weight:800;margin:2px 0;">${dispVal} <span style="font-size:13px;font-weight:600;">${o.unit}</span></div>
+                  <button class="btn sm" onclick="state.tyre.ops[${idx}].unit=state.tyre.ops[${idx}].unit==='PSI'?'bar':'PSI';render()">Display ${o.unit === 'PSI' ? 'bar' : 'PSI'}</button>
+                </div>
+                <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;">
+                  <button class="btn good sm" ${!allowed ? 'disabled' : ''} onclick="tyreReceive(${idx},100)">100 PSI</button>
+                  <button class="btn sm" ${!allowed ? 'disabled' : ''} onclick="tyreReceive(${idx},88)">Low 88</button>
+                  <button class="btn sm" ${!allowed ? 'disabled' : ''} onclick="tyreReceive(${idx},112)">High 112</button>
+                </div>
+                <div style="display:flex;gap:6px;">
+                  <button class="btn sm" style="flex:1;" ${!allowed ? 'disabled' : ''} onclick="tyreSimDrop(${idx})">Sim BLE Drop</button>
+                  ${hasPos && !o.pending ? `<button class="btn sm" onclick="state.tyre.ops[${idx}].pos=null;state.tyre.ops[${idx}].ocr='';render()">Release</button>` : ''}
+                </div>
+                ${o.pending ? `<div style="padding:8px;border-radius:6px;background:var(--warn-bg);color:var(--warn);font-size:11.5px;">Retained 100 PSI for ${o.pending.pos}. Reconnect BLE or <button class="btn sm" onclick="state.tyre.ops[${idx}].pending=null;render()">Discard</button></div>` : ''}
+                ${o.last ? `<small style="color:#9aa5b5;">${o.last}</small>` : ''}
+              </div>
+              <div class="mt93-nav"><span>◁</span><span>○</span><span>▢</span></div>
+            </div>
+          `;
+          }).join('')}
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <h4 style="margin:0 0 8px;">Consolidated VIN Measurement Audit Log</h4>
+          <div style="overflow-x:auto;">
+            <table class="clean">
+              <thead><tr><th>Position</th><th>Pressure</th><th>Status</th><th>Op / Gauge</th><th>OCR</th><th>Sync</th></tr></thead>
+              <tbody>
+                ${t.log.length ? t.log.map(r => `
+                  <tr>
+                    <td>${r.pos}</td>
+                    <td><strong>${r.p} PSI</strong></td>
+                    <td><span class="badge ${r.pass ? 'good' : 'bad'}">${r.pass ? 'PASS' : 'FAIL'}</span></td>
+                    <td>Op ${r.op} · G-0${r.g}</td>
+                    <td>${r.ocr}</td>
+                    <td>${r.synced ? 'Synced' : 'Queued'}</td>
+                  </tr>
+                `).join('') : '<tr><td colspan="6" style="color:var(--muted);">No measurements recorded yet.</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div>
+          <h4 style="margin:0 0 8px;">Shared Backend Activity</h4>
+          <div style="max-height:220px;overflow-y:auto;border:1px solid var(--border);border-radius:8px;padding:10px;background:#fafbfc;font-size:12px;">
+            ${t.events.length ? t.events.map(e => `<div style="padding:4px 0;border-bottom:1px solid var(--border);"><strong>${e.time}</strong> — ${e.text}</div>`).join('') : '<span style="color:var(--muted);">Waiting for chassis QR scan...</span>'}
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+    }
+
+    // ============================================================
+    // DEMO 4: TEST DRIVE (STREAMLINED 6-STEP SIMULATION)
+    // ============================================================
+    const DRIVE_STEPS = [
+      ['Pre-Drive Setup & VIN (On Site)', 'On site before boarding: identify driver, scan VIN, pair Meta Gen 2 glasses, and secure MT93 in the seat-belted passenger-seat box.', 'Equipment ready. Identify driver & scan VIN before boarding.'],
+      ['Entry Zone (Auto GPS)', 'Automatic GPS geofence detects track entry, captures Start Photo, and starts background speed, vibration & noise logging.', 'Entry zone detected. Capturing start photo.'],
+      ['Bump / Noise Zone (Voice)', 'Hands-free voice checkpoint while driving with both hands on the wheel (zero phone handling).', 'Any abnormal vibration or noise?'],
+      ['Acceleration Zone (Voice)', 'Automatic speed recording with hands-free voice confirmation.', 'Did the vehicle accelerate normally?'],
+      ['Optional Defect / Photo', 'Optional voice-only capture when needed; GPS & timestamp tagged automatically.', 'Say "Record defect" or "Capture photo" if required.'],
+      ['Park, Exit & Review', 'Completion zone captures End Photo. Park safely, exit cab, review scorecard, and sync when online.', 'Inspection complete. Review scorecard on site.']
+    ];
+
+    function driveGo(n) {
+      const d = state.drive;
+      d.step = Math.max(0, Math.min(5, n));
+      if (d.started) {
+        if (d.step === 1) { d.visited = Math.max(d.visited, 1); if (!d.photos.includes('Start')) d.photos.push('Start'); }
+        if (d.step === 2) d.visited = Math.max(d.visited, 2);
+        if (d.step === 3) d.visited = Math.max(d.visited, 3);
+        if (d.step === 5) { d.visited = Math.max(d.visited, 4); if (!d.photos.includes('End')) d.photos.push('End'); }
+      }
+      if (d.submitted && d.online) d.synced = true;
+      render();
+    }
+
+    function renderDriveDemo() {
+      const d = state.drive;
+      const i = d.step;
+      const cur = DRIVE_STEPS[i];
+      const activeTrack = d.started && i >= 1 && i <= 4;
+
+      return `
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;">
+        <div>
+          <h3 style="margin:0;">Hands-Free Test Track Simulator (Meta Gen 2 + MT93)</h3>
+          <small style="color:var(--muted);">Streamlined 6-step voice-first, offline-first simulation · Zero phone handling in driver’s seat</small>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button class="btn sm" onclick="state.drive.online=!state.drive.online;if(state.drive.submitted&&state.drive.online)state.drive.synced=true;render()">
+            ${d.online ? '● Online' : '○ Offline'}
+          </button>
+          <button class="btn sm" onclick="state.drive.connected=!state.drive.connected;render()">
+            ${d.connected ? 'Meta Glasses Connected' : 'MT93 Voice Fallback'}
+          </button>
+          <button class="btn sm" onclick="state.drive={step:0,online:false,connected:true,driver:'',vin:'',started:false,submitted:false,synced:false,photos:[],results:['NOT DONE','NOT DONE'],defect:'',visited:0,timer:null};render()">Reset</button>
+        </div>
+      </div>
+
+      <div class="step-pills">
+        ${DRIVE_STEPS.map((s, idx) => `<button class="${idx === i ? 'active' : idx < i ? 'done' : ''}" onclick="driveGo(${idx})">${idx + 1}. ${s[0]}</button>`).join('')}
+      </div>
+
+      <div class="grid-2" style="margin-bottom:18px;">
+        <div class="card" style="background:#fafbfc;">
+          <span class="badge">STEP ${i + 1} OF 6</span>
+          <h3 style="margin:10px 0 6px;">${cur[0]}</h3>
+          <p style="color:var(--muted);">${cur[1]}</p>
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px;">
+            <div class="kpi"><small>Speed</small><strong>${activeTrack ? [0, 12, 18, 38, 0][d.visited] + ' km/h' : '0 km/h'}</strong></div>
+            <div class="kpi"><small>Vibration</small><strong>${activeTrack ? '0.24 g' : '—'}</strong></div>
+            <div class="kpi"><small>Noise Index</small><strong>${activeTrack ? '62 / 100' : '—'}</strong></div>
+            <div class="kpi"><small>Evidence</small><strong>${d.photos.join(', ') || 'None'}</strong></div>
+          </div>
+        </div>
+
+        <div class="device-box" style="display:flex;flex-direction:column;justify-content:space-between;">
+          <div>
+            <div class="device-head">
+              <strong>${i >= 1 && i <= 4 ? '🎧 VOICE GUIDANCE (MT93 IN PASSENGER BOX)' : 'ON-SITE PREP / POST-PARK REVIEW'}</strong>
+              <span>${d.driver || 'No Driver'} · ${d.vin || 'No VIN'}</span>
+            </div>
+            <p style="font-size:15px;">"${cur[2]}"</p>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
+              ${i === 0 ? `
+                <button class="btn primary sm" onclick="state.drive.driver='Rajesh Kumar / EMP-1024';render()">1. Identify Driver</button>
+                <button class="btn primary sm" onclick="state.drive.vin='DEMO-VIN-001';render()">2. Scan VIN</button>
+                <button class="btn good sm" onclick="if(!state.drive.driver||!state.drive.vin){alert('Identify driver and scan VIN first.');return;}state.drive.started=true;driveGo(1)">3. Secure MT93 &amp; Start</button>
+              ` : ''}
+              ${i === 2 || i === 3 ? `
+                <button class="btn good sm" onclick="state.drive.results[${i - 2}]='PASS';render()">Voice: PASS</button>
+                <button class="btn sm" onclick="state.drive.results[${i - 2}]='FAIL';render()">Voice: FAIL</button>
+              ` : ''}
+              ${i === 4 ? `
+                <button class="btn sm" onclick="state.drive.defect='Abnormal cabin noise';render()">Say "Record Defect"</button>
+                <button class="btn sm" onclick="if(!state.drive.photos.includes('Additional'))state.drive.photos.push('Additional');render()">Say "Capture Photo"</button>
+              ` : ''}
+              ${i === 5 ? `<button class="btn good sm" onclick="state.drive.submitted=true;if(state.drive.online)state.drive.synced=true;render()">Confirm &amp; Submit Scorecard</button>` : ''}
+            </div>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-top:18px;padding-top:12px;border-top:1px solid #2d3646;">
+            <button class="btn sm" ${i === 0 ? 'disabled' : ''} onclick="driveGo(${i - 1})">← Previous</button>
+            <button class="btn primary sm" onclick="driveGo(${i === 5 ? 0 : i + 1})">${i === 5 ? 'Restart' : 'Next Step →'}</button>
+          </div>
+        </div>
+      </div>
+
+      <h4 style="margin:0 0 8px;">Test Track Scorecard</h4>
+      <table class="clean">
+        <thead><tr><th>Checkpoint</th><th>Result</th><th>Observation</th><th>Sync Status</th></tr></thead>
+        <tbody>
+          <tr><td>Bump / Noise</td><td><span class="badge ${d.results[0] === 'PASS' ? 'good' : d.results[0] === 'FAIL' ? 'bad' : 'neutral'}">${d.results[0]}</span></td><td>${d.defect || 'None'}</td><td>${d.synced ? 'Synced' : d.submitted ? 'Queued Offline' : 'Local Draft'}</td></tr>
+          <tr><td>Acceleration</td><td><span class="badge ${d.results[1] === 'PASS' ? 'good' : d.results[1] === 'FAIL' ? 'bad' : 'neutral'}">${d.results[1]}</span></td><td>—</td><td>${d.synced ? 'Synced' : d.submitted ? 'Queued Offline' : 'Local Draft'}</td></tr>
+        </tbody>
+      </table>
+    </div>
+  `;
+    }
+
+    // ============================================================
+    // DOC VIEWER & EDITOR
+    // ============================================================
+    function simpleMdToHtml(md) {
+      const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      return md.split(/\n\n+/).map(block => {
+        const b = block.trim();
+        const imgM = b.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
+        if (imgM) {
+          const src = imgM[2];
+          return `<div class="img-frame" style="margin:12px 0;max-width:760px;" onclick="openLightbox('${src.replace(/'/g, "\\'")}', '${esc(imgM[1])}')"><img src="${src}" alt="${esc(imgM[1])}"></div>`;
+        }
+        if (b.startsWith('### ')) return `<h3>${esc(b.slice(4))}</h3>`;
+        if (b.startsWith('## ')) return `<h2>${esc(b.slice(3))}</h2>`;
+        if (b.startsWith('# ')) return `<h1>${esc(b.slice(2))}</h1>`;
+        if (b.startsWith('* ') || b.startsWith('- ')) {
+          const items = b.split('\n').map(l => `<li>${esc(l.replace(/^[\*\-]\s+/, ''))}</li>`).join('');
+          return `<ul>${items}</ul>`;
+        }
+        return `<p>${esc(b).replace(/\n/g, '<br>')}</p>`;
+      }).join('');
+    }
+
+    function saveDocEdit(id, val) {
+      const item = state.docs.items.find(x => x.id === id);
+      if (!item) return;
+      item.content = val;
+      item.edited = true;
+      const saved = JSON.parse(localStorage.getItem('vecv_edited_docs_v1') || '{}');
+      if (item.custom) {
+        saved.__custom = state.docs.items.filter(x => x.custom);
+      } else {
+        saved[id] = val;
+      }
+      localStorage.setItem('vecv_edited_docs_v1', JSON.stringify(saved));
+      const status = document.getElementById('docSaveStatus');
+      if (status) status.textContent = 'Saved locally ✓';
+    }
+
+    function createNewDoc() {
+      const title = prompt('Enter title for new note/document:');
+      if (!title || !title.trim()) return;
+      const id = 'custom-' + Date.now();
+      const newDoc = {
+        id,
+        title: title.trim(),
+        category: 'Custom Notes',
+        file: '',
+        custom: true,
+        edited: true,
+        originalContent: '# ' + title.trim() + '\n\nStart writing here...',
+        content: '# ' + title.trim() + '\n\nStart writing here...'
+      };
+      state.docs.items.unshift(newDoc);
+      state.docs.selectedId = id;
+      state.docs.editing = true;
+      saveDocEdit(id, newDoc.content);
+      render();
+    }
+
+    function resetDoc(id) {
+      const item = state.docs.items.find(x => x.id === id);
+      if (!item || item.custom) return;
+      item.content = item.originalContent;
+      item.edited = false;
+      const saved = JSON.parse(localStorage.getItem('vecv_edited_docs_v1') || '{}');
+      delete saved[id];
+      localStorage.setItem('vecv_edited_docs_v1', JSON.stringify(saved));
+      render();
+    }
+
+    function exportDocMd(id) {
+      const item = state.docs.items.find(x => x.id === id);
+      if (!item) return;
+      const blob = new Blob([item.content], { type: 'text/markdown;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = item.title.replace(/[^a-z0-9]+/gi, '-').toLowerCase() + '.md';
+      a.click();
+    }
+
+    function renderDocsPage() {
+      const d = state.docs;
+      const current = d.items.find(x => x.id === d.selectedId) || d.items[0];
+
+      return `
+    <section class="scenario-hero">
+      <div>
+        <span class="badge">PROJECT SUPPORT DOCUMENTS</span>
+        <h2>Overall Project Support Documents</h2>
+        <p>Official walkthrough and support documents for all four VECV Digital Vehicle Quality Line modules.</p>
+      </div>
+    </section>
+
+    <div class="subtabs">
+      ${d.items.map(item => `<button class="${current && current.id === item.id ? 'active' : ''}" onclick="state.docs.selectedId='${item.id}';render()">${item.title}</button>`).join('')}
+    </div>
+
+    <div class="card">
+      ${current ? `
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--border);margin-bottom:14px;">
+          <div>
+            <h3 style="margin:0;">${current.title}</h3>
+            <small style="color:var(--muted);">${current.category}</small>
+          </div>
+          ${current.file ? `<a class="btn sm" href="${current.file}" target="_blank">Open Source (.docx)</a>` : ''}
+        </div>
+        <div class="doc-preview">${simpleMdToHtml(current.content)}</div>
+      ` : '<p>No documents found.</p>'}
+    </div>
+  `;
+    }
+
+    function checkAuth() {
+      const ok = sessionStorage.getItem('vecv_auth_v1') === '1';
+      document.getElementById('loginScreen').style.display = ok ? 'none' : 'flex';
+      document.getElementById('logoutBtn').style.display = ok ? 'inline-flex' : 'none';
+      if (ok) render();
+    }
+
+    function doLogin() {
+      const u = (document.getElementById('loginUser').value || '').trim();
+      const p = document.getElementById('loginPass').value || '';
+      const err = document.getElementById('loginErr');
+      if (u === 'Drishti' && p === 'Drishti@2026') {
+        sessionStorage.setItem('vecv_auth_v1', '1');
+        err.style.display = 'none';
+        checkAuth();
+      } else {
+        err.textContent = 'Invalid username or password.';
+        err.style.display = 'block';
+      }
+    }
+
+    function doLogout() {
+      sessionStorage.removeItem('vecv_auth_v1');
+      document.getElementById('loginUser').value = '';
+      document.getElementById('loginPass').value = '';
+      checkAuth();
+    }
+
+    // Initial boot
+    checkAuth();
+  </script>
+</body>
+
+</html>
