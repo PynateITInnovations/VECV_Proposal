@@ -30,6 +30,15 @@
 
     * {
       box-sizing: border-box;
+      overflow-anchor: none;
+    }
+
+    @keyframes viewFade {
+      from { opacity: .65; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .view-enter {
+      animation: viewFade .18s ease-out;
     }
 
     body {
@@ -285,7 +294,7 @@
       color: var(--muted);
     }
 
-    /* Buttons */
+    /* Buttons & Interactive Controls */
     .btn {
       display: inline-flex;
       align-items: center;
@@ -293,33 +302,49 @@
       gap: 6px;
       padding: 9px 15px;
       border-radius: 8px;
-      border: 1px solid var(--border);
+      border: 1.5px solid #cbd5e1;
       background: #fff;
       color: var(--ink);
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
-      transition: all .15s;
+      box-shadow: 0 1px 2px rgba(27, 34, 44, .05);
+      transition: background .15s, border-color .15s, color .15s, transform .08s, box-shadow .15s;
     }
 
     .btn:hover:not(:disabled) {
       border-color: var(--brand);
       color: var(--brand);
+      background: var(--brand-light);
+      box-shadow: 0 2px 6px rgba(164, 20, 52, .12);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:focus-visible,
+    select:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
     }
 
     .btn:disabled {
-      opacity: .45;
+      opacity: .38;
       cursor: not-allowed;
+      box-shadow: none;
     }
 
     .btn.primary {
       background: var(--brand);
       color: #fff;
       border-color: var(--brand);
+      box-shadow: 0 2px 6px rgba(164, 20, 52, .22);
     }
 
     .btn.primary:hover:not(:disabled) {
       background: var(--brand-dark);
+      border-color: var(--brand-dark);
       color: #fff;
     }
 
@@ -329,9 +354,44 @@
       border-color: var(--good);
     }
 
+    .btn.good:hover:not(:disabled) {
+      background: #0f6134;
+      border-color: #0f6134;
+      color: #fff;
+    }
+
     .btn.sm {
-      padding: 6px 10px;
+      padding: 6px 11px;
       font-size: 12px;
+    }
+
+    /* Dark Device / MT93 Button States */
+    .device-box .btn:not(.primary):not(.good),
+    .mt93-phone .btn:not(.primary):not(.good) {
+      background: #283140;
+      color: #f3f5f8;
+      border-color: #465369;
+      box-shadow: none;
+    }
+
+    .device-box .btn:not(.primary):not(.good):hover:not(:disabled),
+    .mt93-phone .btn:not(.primary):not(.good):hover:not(:disabled) {
+      background: #344054;
+      border-color: #8b9bb4;
+      color: #fff;
+    }
+
+    /* Light-Surface Select Outlines */
+    .card select {
+      border: 1.5px solid #94a3b8;
+      background: #fff;
+      color: var(--ink);
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .card select:hover:not(:disabled) {
+      border-color: var(--brand);
     }
 
     /* Scenario Header & Sub-tabs */
@@ -430,6 +490,7 @@
     .img-frame img {
       width: 100%;
       height: auto;
+      min-height: 220px;
       max-height: 440px;
       object-fit: contain;
       display: block;
@@ -508,6 +569,7 @@
       border-radius: 12px;
       padding: 18px;
       border: 1px solid #2d3646;
+      min-height: 360px;
     }
 
     .device-box .device-head {
@@ -779,6 +841,80 @@
       border-color: var(--brand);
     }
 
+    /* Guided Tour Voice-Over Bar & Topic Area Highlight (No Dark Backdrop) */
+    #tourBackdrop {
+      display: none !important;
+    }
+    .tour-highlight {
+      position: relative;
+      outline: 3px solid var(--brand);
+      outline-offset: 4px;
+      box-shadow: 0 0 0 6px rgba(164, 20, 52, .16), 0 10px 28px rgba(164, 20, 52, .18) !important;
+      border-radius: 12px;
+      animation: tourPulse 1.8s ease-in-out infinite;
+    }
+    @keyframes tourPulse {
+      0%, 100% { box-shadow: 0 0 0 6px rgba(164, 20, 52, .16), 0 10px 28px rgba(164, 20, 52, .18); }
+      50% { box-shadow: 0 0 0 10px rgba(222, 96, 25, .24), 0 12px 32px rgba(222, 96, 25, .22); }
+    }
+    #tourBar {
+      position: fixed;
+      bottom: 20px;
+      left: 16px;
+      z-index: 120;
+      width: min(460px, calc(100vw - 32px));
+      background: #ffffff;
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(15, 20, 28, .38);
+      display: none;
+    }
+    #tourBar.open { display: block; }
+    .tour-top {
+      background: linear-gradient(110deg, #1b222c 0%, var(--brand-dark) 100%);
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      cursor: grab;
+      user-select: none;
+    }
+    .tour-top:active {
+      cursor: grabbing;
+    }
+    .tour-progress-track {
+      height: 4px;
+      background: #e5e7eb;
+      width: 100%;
+    }
+    .tour-progress-fill {
+      height: 100%;
+      background: var(--brand);
+      transition: width .25s ease;
+    }
+    .tour-body {
+      padding: 16px 18px;
+    }
+    .tour-text {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin: 8px 0 14px;
+      line-height: 1.55;
+    }
+    .tour-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
     /* Lightbox Modal */
     dialog#lightbox {
       border: none;
@@ -836,7 +972,10 @@
           <small>Unified Process, Operator, PoC &amp; Production Portal · Offline Local Edition</small>
         </div>
       </div>
-      <button id="logoutBtn" class="btn sm" style="display:none;background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.25);" onclick="doLogout()">Logout</button>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button id="tourStartBtn" class="btn sm" style="display:none;background:var(--brand);color:#fff;border-color:rgba(255,255,255,.25);" onclick="startTour()">🎧 Guided Tour</button>
+        <button id="logoutBtn" class="btn sm" style="display:none;background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.25);" onclick="doLogout()">Logout</button>
+      </div>
     </div>
   </header>
 
@@ -846,6 +985,35 @@
       <nav class="main-nav" id="mainNav"></nav>
     </aside>
     <main class="container" id="app"></main>
+  </div>
+
+  <div id="tourBackdrop"></div>
+  <div id="tourBar" role="region" aria-label="Guided Voice-Over Tour">
+    <div class="tour-top">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span style="background:var(--brand);padding:3px 8px;border-radius:6px;font-size:11px;font-weight:700;" id="tourStepBadge">STEP 1 / 22</span>
+        <span style="font-size:12px;opacity:.85;">Interactive Guide</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <select id="tourVoiceSelect" aria-label="Select narrator voice" onchange="tour.voiceURI=this.value;speakTour()" style="background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:6px;padding:4px 6px;font-size:11px;max-width:155px;"></select>
+        <button class="btn sm" style="background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.25);" onclick="closeTour()">✕ Close</button>
+      </div>
+    </div>
+    <div class="tour-progress-track"><div class="tour-progress-fill" id="tourProgressFill" style="width:5%"></div></div>
+    <div class="tour-body">
+      <strong id="tourTitle" style="font-size:16px;color:var(--ink);display:block;"></strong>
+      <p class="tour-text" id="tourNarration"></p>
+      <div class="tour-actions">
+        <div style="display:flex;gap:6px;">
+          <button class="btn sm" id="tourPrevBtn" onclick="tourStep(-1)">← Previous</button>
+          <button class="btn primary sm" id="tourNextBtn" onclick="tourStep(1)">Next →</button>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn sm" onclick="speakTour()">🔊 Replay</button>
+          <button class="btn sm" id="tourMuteBtn" onclick="toggleTourVoice()">Voice: On</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <dialog id="lightbox">
@@ -863,10 +1031,10 @@
     // ============================================================
     const PAGES = [
       { id: 'summary', label: 'Summary' },
-      { id: 'fitment', label: '01 · Fitment' },
-      { id: 'vision360', label: '02 · 360° Vision' },
-      { id: 'tyre', label: '03 · Tyre Pressure' },
-      { id: 'testdrive', label: '04 · Test Drive' },
+      { id: 'fitment', label: 'Fitment' },
+      { id: 'vision360', label: '360° Vision' },
+      { id: 'tyre', label: 'Tyre Pressure' },
+      { id: 'testdrive', label: 'Test Drive' },
       { id: 'docs', label: 'Project Documents' }
     ];
 
@@ -981,7 +1149,7 @@
     // ============================================================
     const SCENARIOS = {
       fitment: {
-        stage: 'STAGE 01 · ASSEMBLY LINE',
+        stage: 'STAGE ASSEMBLY LINE',
         title: 'Digital Fitment & Traceability',
         subtitle: 'VIN-specific Bill of Materials (BOM) verification using Newland MT93 handhelds to prevent wrong-part installation and maintain component traceability.',
         kpis: [
@@ -991,7 +1159,7 @@
           { label: 'Sample VIN', value: 'ECV0012458' }
         ],
         heroImg: 'assets/fitment-flow.webp',
-        heroCaption: 'Stage 01 · Digital Fitment & Traceability flow',
+        heroCaption: 'Stage Digital Fitment & Traceability flow',
         overview: {
           objective: 'Verify that every required component is fitted in the exact BOM quantity on each vehicle during assembly, eliminating manual paperwork and catching wrong parts before acceptance.',
           boundary: 'Pilot runs alongside the existing physical assembly line. An invalid part or quantity stops digital acceptance only—it does not halt the physical conveyor.',
@@ -1011,7 +1179,7 @@
           ['Auto-Complete & Sync', 'All BOM items fulfilled; record syncs to supervisor dashboard.', 'Generates complete VIN audit history.']
         ],
         operatorImg: 'assets/fitment-operator.jpg',
-        operatorCaption: 'Stage 01 · Digital Fitment operator workflow',
+        operatorCaption: 'Stage Digital Fitment operator workflow',
         poc: {
           title: '4-Week On-Site Proof of Concept',
           summary: 'Single assembly station trial with 1 Industrial Mobile Device (Newland MT93) and 1 operator running alongside the existing assembly line—invalid scans block digital acceptance only, never vehicle movement.',
@@ -1037,7 +1205,7 @@
         }
       },
       vision360: {
-        stage: 'STAGE 02 · QUALITY GATE',
+        stage: 'STAGE QUALITY GATE',
         title: '360° Vision Inspection',
         subtitle: 'Automated camera capture & AI defect detection at the quality bay, paired with MT93 inspector verification and linked rework tracking.',
         kpis: [
@@ -1047,7 +1215,7 @@
           { label: 'Approval', value: 'MT93 / Station PC' }
         ],
         heroImg: 'assets/vision360-flow.webp',
-        heroCaption: 'Stage 02 · 360° Vision Inspection flow',
+        heroCaption: 'Stage 360° Vision Inspection flow',
         overview: {
           objective: 'Capture consistent multi-angle vehicle imagery at the quality gate, run AI visual checks on critical routing/components, and combine AI findings with human inspector sign-off.',
           boundary: 'Approval records the accurate inspection result (PASS or FAIL) against the VIN; vehicle release interlocks require VECV confirmation.',
@@ -1089,13 +1257,13 @@
             'Digital release gate to Tyre Pressure & Wheel Alignment.'
           ],
           img: 'assets/vision360-production-flow.webp',
-          caption: 'Stage 02 · 360° Vision Inspection — Production Flow',
+          caption: 'Stage 360° Vision Inspection — Production Flow',
           img2: 'assets/vision360-production-rig2.jpg',
           caption2: 'Production · 14-Camera Hanging Aluminium Rig (Front, Plan & Side Views)'
         }
       },
       tyre: {
-        stage: 'STAGE 03 · TYRE STATION (PRODUCTION ONLY)',
+        stage: 'STAGE TYRE STATION (PRODUCTION ONLY)',
         title: 'Digital Tyre Pressure Inspection',
         subtitle: 'Parallel dual-operator, dual-ESP32-gauge inspection on one shared VIN session with Bluetooth telemetry and wheel-alignment interlock.',
         kpis: [
@@ -1105,7 +1273,7 @@
           { label: 'Gate Output', value: 'Digital Interlock' }
         ],
         heroImg: 'assets/tyre-pressure-flow.jpg',
-        heroCaption: 'Stage 03 · Parallel Digital Tyre Pressure flow',
+        heroCaption: 'Stage Parallel Digital Tyre Pressure flow',
         overview: {
           objective: 'Eliminate manual pressure logging errors by pairing custom Bluetooth ESP32 digital gauges with MT93 handhelds, supporting two operators inspecting the same truck simultaneously.',
           boundary: 'No inflation facility at the digital station; failed tyres are corrected externally and undergo targeted reinspection within approved validity.',
@@ -1125,7 +1293,7 @@
           ['Targeted Reinspection & Release', 'Correct any failed tyres externally and remeasure.', 'When all tyres PASS and sync, Wheel Alignment gate unlocks automatically.']
         ],
         operatorImg: 'assets/tyre-operator.jpg',
-        operatorCaption: 'Stage 03 · Parallel dual-operator tyre pressure flow',
+        operatorCaption: 'Stage Parallel dual-operator tyre pressure flow',
         poc: {
           title: 'Station Validation & Gauge Calibration Trial',
           summary: 'Validate Bluetooth pairing stability, ESP32 gauge accuracy against master calibrated gauges, and dual-operator synchronization.',
@@ -1150,7 +1318,7 @@
         }
       },
       testdrive: {
-        stage: 'STAGE 04 · TEST TRACK',
+        stage: 'STAGE TEST TRACK',
         title: 'Test Track Inspection',
         subtitle: 'Offline-first, voice-first hands-free test drive using Ray-Ban Meta Gen 2 glasses and a secured Newland MT93.',
         kpis: [
@@ -1160,7 +1328,7 @@
           { label: 'Telemetry', value: 'GPS · Speed · Vib · Noise' }
         ],
         heroImg: 'assets/test-drive-flow.jpg',
-        heroCaption: 'Stage 04 · Hands-Free Test Track Inspection flow',
+        heroCaption: 'Stage Hands-Free Test Track Inspection flow',
         overview: {
           objective: 'Enable drivers to complete dynamic track inspections safely with zero manual screen interaction while driving, using voice prompts via Meta glasses and automatic background telemetry on MT93.',
           boundary: 'Driver interacts only via voice during track movement; start/end photos and final report review occur only while safely parked.',
@@ -1180,7 +1348,7 @@
           ['Park, Exit & Review', 'Completion zone captures end photo; driver parks, exits cab, and reviews scorecard on site.', 'Auto-syncs to central dashboard upon reconnection.']
         ],
         operatorImg: 'assets/TEST TRACJ DRIVER ADN CAB.webp',
-        operatorCaption: 'Stage 04 · Driver & Cab Equipment Reference (Meta Gen 2 + Seat-Belted Passenger Box)',
+        operatorCaption: 'Stage Driver & Cab Equipment Reference (Meta Gen 2 + Seat-Belted Passenger Box)',
         poc: {
           title: '4-Week PoC · Hands-Free Circular Track',
           summary: 'Single hardware set (1 Meta Gen 2 + 1 MT93) demonstrating zero-touch driving across Entry, Bump/Noise, Acceleration, and Completion zones.',
@@ -1190,7 +1358,7 @@
             'Automatic start/end evidence and speed/vibration/noise summary.'
           ],
           img: 'assets/TEST TRACK 4 WEEK POC FLOW.webp',
-          caption: 'Stage 04 · Test Track Inspection — 4-Week PoC Flow'
+          caption: 'Stage Test Track Inspection — 4-Week PoC Flow'
         },
         production: {
           title: 'Production Expansion & Full VECV Checklist',
@@ -1201,7 +1369,7 @@
             'Fleet-wide driver scorecard, defect escalation, and final vehicle release sign-off.'
           ],
           img: 'assets/TEST TRACK PRO FLOW.png',
-          caption: 'Stage 04 · Test Track Inspection — Production Flow'
+          caption: 'Stage Test Track Inspection — Production Flow'
         }
       }
     };
@@ -1209,6 +1377,7 @@
     // ============================================================
     // RENDER: TOP NAV & ROUTER
     // ============================================================
+    let lastViewKey = '';
     function render() {
       const nav = document.getElementById('mainNav');
       nav.innerHTML = PAGES.map(p =>
@@ -1216,12 +1385,36 @@
       ).join('');
 
       const app = document.getElementById('app');
+      const curViewKey = `${state.page}:${state.summaryTab}:${state.subtab[state.page] || ''}`;
+      const viewChanged = curViewKey !== lastViewKey;
+      lastViewKey = curViewKey;
+
+      const sy = window.scrollY;
+      const prevH = app.offsetHeight;
+      if (!viewChanged && prevH) app.style.minHeight = prevH + 'px';
+      if (document.activeElement && app.contains(document.activeElement)) {
+        document.activeElement.blur();
+      }
+
       if (state.page === 'summary') {
         app.innerHTML = renderSummary();
       } else if (state.page === 'docs') {
         app.innerHTML = renderDocsPage();
       } else {
         app.innerHTML = renderScenarioPage(state.page);
+      }
+
+      if (viewChanged) {
+        app.style.minHeight = '';
+        app.classList.remove('view-enter');
+        void app.offsetWidth;
+        app.classList.add('view-enter');
+      } else {
+        window.scrollTo(0, sy);
+        setTimeout(() => {
+          window.scrollTo(0, sy);
+          app.style.minHeight = '';
+        }, 120);
       }
     }
 
@@ -1278,7 +1471,7 @@
     </div>
 
     ${state.summaryTab === 'poc' ? `
-    <div class="card" style="margin-bottom:24px;">
+    <div class="card" id="summaryArchCard" style="margin-bottom:24px;">
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;">
         <div>
           <h3 style="margin:0;">PoC End-to-End Flow &amp; Hardware Architecture (4-Week Trial)</h3>
@@ -1293,7 +1486,7 @@
 
       <div class="grid-3" style="margin-bottom:16px;">
         <div style="border:1px solid var(--border);border-top:4px solid var(--brand);border-radius:10px;padding:14px;background:#fafbfc;cursor:pointer;" onclick="setPage('fitment')">
-          <span class="badge">POC STAGE 01 · FITMENT</span>
+          <span class="badge">POC STAGE FITMENT</span>
           <h4 style="margin:8px 0 6px;">Digital Fitment</h4>
           <ul style="padding-left:16px;margin:0;font-size:12.5px;color:var(--muted);line-height:1.55;">
             <li><strong>1× Newland MT93:</strong> Rugged Android handheld at 1 pilot assembly station (1 operator).</li>
@@ -1302,7 +1495,7 @@
         </div>
 
         <div style="border:1px solid var(--border);border-top:4px solid var(--brand);border-radius:10px;padding:14px;background:#fafbfc;cursor:pointer;" onclick="setPage('vision360')">
-          <span class="badge">POC STAGE 02 · 360° VISION</span>
+          <span class="badge">POC STAGE 360° VISION</span>
           <h4 style="margin:8px 0 6px;">360° Quality Gate (Option A)</h4>
           <ul style="padding-left:16px;margin:0;font-size:12.5px;color:var(--muted);line-height:1.55;">
             <li><strong>2× 8MP LH Tripod Cameras:</strong> Outside yellow line, no pit (<code>P02/R55</code> &amp; <code>P01/R62</code>).</li>
@@ -1311,7 +1504,7 @@
         </div>
 
         <div style="border:1px solid var(--border);border-top:4px solid var(--brand);border-radius:10px;padding:14px;background:#fafbfc;cursor:pointer;" onclick="setPage('testdrive')">
-          <span class="badge">POC STAGE 03 · TEST TRACK</span>
+          <span class="badge">POC STAGE TEST TRACK</span>
           <h4 style="margin:8px 0 6px;">Test Drive</h4>
           <ul style="padding-left:16px;margin:0;font-size:12.5px;color:var(--muted);line-height:1.55;">
             <li><strong>Passenger-Seat Equipment Box:</strong> Seat-belt restrained box holding <strong>Newland MT93</strong> &amp; <strong>Meta Gen 2 charging case</strong>.</li>
@@ -1326,7 +1519,7 @@
       </div>
     </div>
     ` : `
-    <div class="card" style="margin-bottom:24px;">
+    <div class="card" id="summaryArchCard" style="margin-bottom:24px;">
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;">
         <div>
           <h3 style="margin:0;">Production End-to-End Flow &amp; Hardware Architecture</h3>
@@ -1341,7 +1534,7 @@
 
       <div class="grid-4" style="margin-bottom:16px;">
         <div style="border:1px solid var(--border);border-top:4px solid var(--good);border-radius:10px;padding:14px;background:#fafbfc;cursor:pointer;" onclick="setPage('fitment')">
-          <span class="badge good">PROD STAGE 01 · FITMENT</span>
+          <span class="badge good">PROD STAGE FITMENT</span>
           <h4 style="margin:8px 0 6px;">Multi-Station Fitment</h4>
           <ul style="padding-left:16px;margin:0;font-size:12.5px;color:var(--muted);line-height:1.55;">
             <li><strong>Multi-Operator MT93s:</strong> Concurrent VIN updates across assembly stations.</li>
@@ -1350,7 +1543,7 @@
         </div>
 
         <div style="border:1px solid var(--border);border-top:4px solid var(--good);border-radius:10px;padding:14px;background:#fafbfc;cursor:pointer;" onclick="setPage('vision360')">
-          <span class="badge good">PROD STAGE 02 · 360° VISION</span>
+          <span class="badge good">PROD STAGE 360° VISION</span>
           <h4 style="margin:8px 0 6px;">14-Camera Automated Gate</h4>
           <ul style="padding-left:16px;margin:0;font-size:12.5px;color:var(--muted);line-height:1.55;">
             <li><strong>12 Hanging Aluminium-Structure + 2 Pit Cameras:</strong> Auto camera QR (MT93 fallback) &amp; zero-click capture.</li>
@@ -1359,7 +1552,7 @@
         </div>
 
         <div style="border:1px solid var(--border);border-top:4px solid var(--good);border-radius:10px;padding:14px;background:#fafbfc;cursor:pointer;" onclick="setPage('tyre')">
-          <span class="badge good">PROD STAGE 03 · TYRE (PROD ONLY)</span>
+          <span class="badge good">PROD STAGE TYRE (PROD ONLY)</span>
           <h4 style="margin:8px 0 6px;">Tyre Pressure</h4>
           <ul style="padding-left:16px;margin:0;font-size:12.5px;color:var(--muted);line-height:1.55;">
             <li><strong>2× MT93 + 2× Custom ESP32 Gauges:</strong> Parallel dual-operator Bluetooth readings (pre-inflated tyres).</li>
@@ -1368,7 +1561,7 @@
         </div>
 
         <div style="border:1px solid var(--border);border-top:4px solid var(--good);border-radius:10px;padding:14px;background:#fafbfc;cursor:pointer;" onclick="setPage('testdrive')">
-          <span class="badge good">PROD STAGE 04 · TEST TRACK</span>
+          <span class="badge good">PROD STAGE TEST TRACK</span>
           <h4 style="margin:8px 0 6px;">Full Test Track</h4>
           <ul style="padding-left:16px;margin:0;font-size:12.5px;color:var(--muted);line-height:1.55;">
             <li><strong>Passenger-Seat Box (MT93 + Meta Gen 2):</strong> Expanded VECV dynamic checklist &amp; MT93 voice fallback.</li>
@@ -1402,28 +1595,28 @@
           </thead>
           <tbody>
             <tr>
-              <td><strong>01 · Digital Fitment</strong></td>
+              <td><strong>Digital Fitment</strong></td>
               <td>1 assembly station, 1 operator, sample BOM (3–5 parts), runs alongside existing line (no line stoppage)</td>
               <td>All stations, multi-operator concurrent VIN sync, live ERP/SAP BOM</td>
               <td>Newland MT93 Android handheld</td>
               <td>Offline queue on MT93; stops digital acceptance only (PoC)</td>
             </tr>
             <tr>
-              <td><strong>02 · 360° Vision</strong></td>
+              <td><strong>360° Vision</strong></td>
               <td>2 LH tripod cameras outside yellow box (P02/R55 &amp; P01/R62), manual PC trigger</td>
               <td>12 cameras on hanging aluminium fabricated structure + 2 pit cameras, auto QR &amp; auto capture, full 360° coverage</td>
               <td>Industrial IP cameras, Station PC, MT93</td>
               <td>Linked rework &amp; recheck; MES gate release in Production</td>
             </tr>
             <tr>
-              <td><strong>03 · Tyre Pressure</strong></td>
+              <td><strong>Tyre Pressure</strong></td>
               <td><em>Not in PoC (Production Only)</em></td>
               <td>2 parallel operators, interchangeable ESP32 gauges, live VIN session</td>
               <td>2× MT93 + 2× Custom ESP32 digital gauges</td>
               <td>Offline buffering; auto Wheel Alignment software interlock</td>
             </tr>
             <tr>
-              <td><strong>04 · Test Drive</strong></td>
+              <td><strong>Test Drive</strong></td>
               <td>Circular track, 2 voice checkpoints (Bump/Noise, Accel), start/end photos</td>
               <td>Full VECV dynamic checklist, automated NVH thresholds, MT93 voice fallback</td>
               <td>Ray-Ban Meta Gen 2 glasses + 1× MT93</td>
@@ -1563,7 +1756,7 @@
       ${visibleTabs.map(t => `<button class="${sub === t.id ? 'active' : ''}" onclick="setSubtab('${id}','${t.id}')">${t.label}</button>`).join('')}
     </div>
 
-    ${body}
+    <div id="topicArea">${body}</div>
   `;
     }
 
@@ -1684,7 +1877,7 @@
           <div>
             <div class="device-head">
               <strong>${i === 9 ? 'SUPERVISOR DASHBOARD' : 'NEWLAND MT93 · DIGITAL FITMENT'}</strong>
-              <span>Station 01 · ${f.off ? 'Offline (Provisional)' : 'Online'} ${i >= 2 ? '· ECV0012458' : ''}</span>
+              <span>Station ${f.off ? 'Offline (Provisional)' : 'Online'} ${i >= 2 ? '· ECV0012458' : ''}</span>
             </div>
             <div style="min-height:180px;">${screens[i]}</div>
             ${f.err ? `<div style="margin-top:12px;padding:10px;border-radius:8px;background:var(--bad-bg);color:var(--bad);font-size:13px;font-weight:600;">${f.err}</div>` : ''}
@@ -1727,7 +1920,8 @@
           <small style="color:var(--muted);">Switch between PoC (2 tripods) and Production (14 cameras)</small>
         </div>
         <div style="display:flex;gap:10px;align-items:center;">
-          <select onchange="state.vision.prod=this.value==='prod';state.vision.step=0;state.vision.failQR=false;render()" style="padding:7px 10px;border-radius:8px;border:1px solid var(--border);">
+          <label style="font-size:12px;font-weight:700;color:var(--muted);">SETUP:</label>
+          <select onchange="state.vision.prod=this.value==='prod';state.vision.step=0;state.vision.failQR=false;render()" style="padding:7px 12px;border-radius:8px;border:2px solid var(--brand);background:#fff;color:var(--ink);font-weight:600;box-shadow:0 2px 6px rgba(164,20,52,.12);cursor:pointer;">
             <option value="poc" ${!p ? 'selected' : ''}>PoC · 2 Tripod Cameras</option>
             <option value="prod" ${p ? 'selected' : ''}>Production · 14 Cameras</option>
           </select>
@@ -2354,7 +2548,7 @@
       ${d.items.map(item => `<button class="${current && current.id === item.id ? 'active' : ''}" onclick="state.docs.selectedId='${item.id}';render()">${item.title}</button>`).join('')}
     </div>
 
-    <div class="card">
+    <div class="card" id="topicArea">
       ${current ? `
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--border);margin-bottom:14px;">
           <div>
@@ -2369,9 +2563,179 @@
   `;
     }
 
+    // ============================================================
+    // GUIDED WALKTHROUGH WITH VOICE-OVER (OFFLINE WEB SPEECH API)
+    // ============================================================
+    const TOUR_STOPS = [
+      { page: 'summary', summaryTab: 'poc', target: '#summaryArchCard', title: 'Summary · PoC End-to-End Flow', text: 'Welcome to the VECV Digital Vehicle Quality Line. This highlighted section shows the three-stage four-week Proof of Concept: Digital Fitment, 360-Degree Vision, and Test Track Inspection.' },
+      { page: 'summary', summaryTab: 'production', target: '#summaryArchCard', title: 'Summary · Production End-to-End Flow', text: 'This Production section shows all four connected stages, adding Digital Tyre Pressure Inspection with a software-only Wheel Alignment interlock.' },
+      { page: 'fitment', sub: 'overview', target: '#topicArea', title: 'Fitment — Process Overview', text: 'Stage 01 is Digital Fitment. Operators scan chassis and component QRs using the Newland MT93 industrial mobile device to validate parts against the vehicle BOM.' },
+      { page: 'fitment', sub: 'operator', target: '#topicArea', title: 'Fitment — Operator Flow', text: 'This Operator Flow area covers the six shop-floor steps: login, chassis QR scan, station BOM load, part validation, quantity entry, and confirmation after physical installation.' },
+      { page: 'fitment', sub: 'poc', target: '#topicArea', title: 'Fitment — PoC Flow', text: 'The four-week Fitment PoC runs at a single part-fitting station alongside the existing assembly line without ever stopping vehicle movement.' },
+      { page: 'fitment', sub: 'production', target: '#topicArea', title: 'Fitment — Production Flow', text: 'In Production, multiple assembly stations update the same shared VIN record concurrently with live ERP or SAP BOM synchronization.' },
+      { page: 'fitment', sub: 'demo', target: '#topicArea', title: 'Fitment — Interactive Demo', text: 'Use this interactive MT93 simulator to test wrong-part rejection, quantity checks, offline mode, and the supervisor dashboard for VIN ECV0012458.' },
+      { page: 'vision360', sub: 'overview', target: '#topicArea', title: '360° Vision — Process Overview', text: 'Stage 02 is 360-Degree Vision Inspection at the quality bay, combining multi-angle camera capture and AI defect flagging with inspector verification.' },
+      { page: 'vision360', sub: 'operator', target: '#topicArea', title: '360° Vision — Operator Flow', text: 'This Operator Flow covers confirming truck placement inside the yellow boundary, reviewing AI warnings, and checking the vehicle physically.' },
+      { page: 'vision360', sub: 'poc', target: '#topicArea', title: '360° Vision — PoC Flow', text: 'This PoC area shows the two-camera left-hand tripod setup outside the yellow line with no pit, checking air intake routing and the air tank Y-connector.' },
+      { page: 'vision360', sub: 'production', target: '#topicArea', title: '360° Vision — Production Flow', text: 'Production scales to 12 cameras on a hanging aluminium fabricated structure plus 2 underbody pit cameras, automatic QR reading, and linked rework.' },
+      { page: 'vision360', sub: 'demo', target: '#topicArea', title: '360° Vision — Interactive Demo', text: 'Use this interactive simulator to switch between the 2-camera PoC and 14-camera Production setup, test unreadable QR fallback, and record inspector approval.' },
+      { page: 'tyre', sub: 'overview', target: '#topicArea', title: 'Tyre Pressure — Process Overview (Production Only)', text: 'Stage 03 is Digital Tyre Pressure Inspection, a production-only station using two MT93 devices and two custom Bluetooth gauges on pre-inflated tyres.' },
+      { page: 'tyre', sub: 'operator', target: '#topicArea', title: 'Tyre Pressure — Operator Flow', text: 'This Operator Flow shows two operators inspecting opposite sides of the truck in parallel, locking each tyre position to prevent duplicate scans.' },
+      { page: 'tyre', sub: 'production', target: '#topicArea', title: 'Tyre Pressure — Production Flow', text: 'In Production, passing readings trigger a software-only Digital Alignment Interlock with no physical barrier.' },
+      { page: 'tyre', sub: 'demo', target: '#topicArea', title: 'Tyre Pressure — Interactive Demo', text: 'Use the two rugged MT93 mobile devices highlighted here to simulate Bluetooth drops and watch the Wheel Alignment interlock unlock.' },
+      { page: 'testdrive', sub: 'overview', target: '#topicArea', title: 'Test Drive — Process Overview', text: 'Stage 04 is Test Track Inspection: a voice-first, offline-first drive using clear-lens Ray-Ban Meta Gen 2 glasses and an MT93 secured in a passenger-seat box.' },
+      { page: 'testdrive', sub: 'operator', target: '#topicArea', title: 'Test Drive — Operator Flow', text: 'Driver ID and VIN scan happen on site before boarding, both hands stay on the wheel while driving, and review happens after parking.' },
+      { page: 'testdrive', sub: 'poc', target: '#topicArea', title: 'Test Drive — PoC Flow', text: 'This PoC area covers the circular proving-ground route with automated GPS entry and completion photos plus voice checkpoints.' },
+      { page: 'testdrive', sub: 'production', target: '#topicArea', title: 'Test Drive — Production Flow', text: 'Production expands the dynamic checklist, vibration and noise thresholds, and MT93 voice fallback.' },
+      { page: 'testdrive', sub: 'demo', target: '#topicArea', title: 'Test Drive — Interactive Demo', text: 'Step through the streamlined 6-step test drive simulator highlighted here and review the Test Track Scorecard.' },
+      { page: 'docs', target: '#topicArea', title: 'Project Documents', text: 'Finally, Project Documents displays all four official walkthrough documents along with their embedded diagrams and source downloads.' }
+    ];
+
+    const tour = { open: false, idx: 0, voice: true, voiceURI: '' };
+
+    function populateVoices() {
+      if (!('speechSynthesis' in window)) return;
+      const voices = window.speechSynthesis.getVoices().filter(v => v.lang && v.lang.startsWith('en'));
+      if (!voices.length) return;
+      const score = v => {
+        const n = v.name.toLowerCase();
+        if (n.includes('natural') || n.includes('neural')) return 100;
+        if (n.includes('google us') || n.includes('google uk')) return 90;
+        if (n.includes('premium') || n.includes('enhanced')) return 85;
+        if (n.includes('samantha') || n.includes('daniel') || n.includes('karen') || n.includes('rishi') || n.includes('ava') || n.includes('allison')) return 75;
+        return 10;
+      };
+      voices.sort((a, b) => score(b) - score(a));
+      if (!tour.voiceURI) tour.voiceURI = voices[0].voiceURI;
+      const sel = document.getElementById('tourVoiceSelect');
+      if (sel) {
+        sel.innerHTML = voices.slice(0, 15).map(v =>
+          `<option value="${v.voiceURI}" ${v.voiceURI === tour.voiceURI ? 'selected' : ''}>${v.name}</option>`
+        ).join('');
+      }
+    }
+    if ('speechSynthesis' in window) {
+      populateVoices();
+      window.speechSynthesis.onvoiceschanged = populateVoices;
+    }
+
+    function stopSpeech() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    }
+
+    function speakTour() {
+      if (!tour.voice || !('speechSynthesis' in window)) return;
+      stopSpeech();
+      populateVoices();
+      const s = TOUR_STOPS[tour.idx];
+      const u = new SpeechSynthesisUtterance(s.title + '. ' + s.text);
+      const voices = window.speechSynthesis.getVoices();
+      const chosen = voices.find(v => v.voiceURI === tour.voiceURI);
+      if (chosen) u.voice = chosen;
+      u.rate = 0.98;
+      u.pitch = 1.0;
+      window.speechSynthesis.speak(u);
+    }
+
+    function clearHighlight() {
+      document.querySelectorAll('.tour-highlight').forEach(el => el.classList.remove('tour-highlight'));
+    }
+
+    function applyTourStop() {
+      const s = TOUR_STOPS[tour.idx];
+      const pageChanged = state.page !== s.page;
+      state.page = s.page;
+      if (s.summaryTab) state.summaryTab = s.summaryTab;
+      if (s.sub) state.subtab[s.page] = s.sub;
+      clearHighlight();
+      render();
+
+      const bar = document.getElementById('tourBar');
+      bar.classList.add('open');
+      document.getElementById('tourStepBadge').textContent = `STEP ${tour.idx + 1} / ${TOUR_STOPS.length}`;
+      document.getElementById('tourProgressFill').style.width = `${Math.round(((tour.idx + 1) / TOUR_STOPS.length) * 100)}%`;
+      document.getElementById('tourTitle').textContent = s.title;
+      document.getElementById('tourNarration').textContent = s.text;
+      document.getElementById('tourPrevBtn').disabled = tour.idx === 0;
+      document.getElementById('tourNextBtn').textContent = tour.idx === TOUR_STOPS.length - 1 ? 'Finish ✓' : 'Next →';
+      document.getElementById('tourMuteBtn').textContent = tour.voice ? 'Voice: On' : 'Voice: Off';
+
+      if (s.target) {
+        const el = document.querySelector(s.target);
+        if (el) {
+          el.classList.add('tour-highlight');
+        }
+      }
+      if (pageChanged) window.scrollTo({ top: 0, behavior: 'instant' });
+      speakTour();
+    }
+
+    function startTour() {
+      tour.open = true;
+      tour.idx = 0;
+      applyTourStop();
+    }
+
+    function tourStep(delta) {
+      const next = tour.idx + delta;
+      if (next >= TOUR_STOPS.length) { closeTour(); return; }
+      tour.idx = Math.max(0, next);
+      applyTourStop();
+    }
+
+    function toggleTourVoice() {
+      tour.voice = !tour.voice;
+      document.getElementById('tourMuteBtn').textContent = tour.voice ? 'Voice: On' : 'Voice: Off';
+      if (tour.voice) speakTour();
+      else stopSpeech();
+    }
+
+    function closeTour() {
+      tour.open = false;
+      stopSpeech();
+      clearHighlight();
+      document.getElementById('tourBar').classList.remove('open');
+    }
+
+    // Make #tourBar draggable by its header (.tour-top)
+    (function initTourDrag() {
+      const bar = document.getElementById('tourBar');
+      const handle = bar.querySelector('.tour-top');
+      let dragging = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
+
+      handle.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button, select, option')) return;
+        dragging = true;
+        const rect = bar.getBoundingClientRect();
+        bar.style.left = rect.left + 'px';
+        bar.style.top = rect.top + 'px';
+        bar.style.right = 'auto';
+        bar.style.bottom = 'auto';
+        startX = e.clientX;
+        startY = e.clientY;
+        origLeft = rect.left;
+        origTop = rect.top;
+        handle.setPointerCapture(e.pointerId);
+      });
+
+      handle.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        const maxLeft = Math.max(0, window.innerWidth - bar.offsetWidth);
+        const maxTop = Math.max(0, window.innerHeight - bar.offsetHeight);
+        bar.style.left = Math.min(maxLeft, Math.max(0, origLeft + dx)) + 'px';
+        bar.style.top = Math.min(maxTop, Math.max(0, origTop + dy)) + 'px';
+      });
+
+      handle.addEventListener('pointerup', () => { dragging = false; });
+      handle.addEventListener('pointercancel', () => { dragging = false; });
+    })();
+
     function checkAuth() {
       const ok = sessionStorage.getItem('vecv_auth_v1') === '1';
       document.getElementById('loginScreen').style.display = ok ? 'none' : 'flex';
+      document.getElementById('tourStartBtn').style.display = ok ? 'inline-flex' : 'none';
       document.getElementById('logoutBtn').style.display = ok ? 'inline-flex' : 'none';
       if (ok) render();
     }
@@ -2391,6 +2755,7 @@
     }
 
     function doLogout() {
+      closeTour();
       sessionStorage.removeItem('vecv_auth_v1');
       document.getElementById('loginUser').value = '';
       document.getElementById('loginPass').value = '';
